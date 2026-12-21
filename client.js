@@ -138,6 +138,16 @@ window.__ModuleLoader__.load({
       'upload.copyHint': '上传的文件会保存一份到工作台目录，原文件移动或删除不影响使用。',
       'notice.jdDuplicate': '这份岗位 JD 已经导入过了。',
       'notice.notesDuplicate': '这份面试笔记已经导入过了。',
+      'notice.noWorkspace': '没有可用的工作区：请先在侧边栏打开或新建一个工作区，再重试。',
+      'notice.sessionTimeout': '新建工作会话超时，请稍后重试或在侧边栏打开一个会话。',
+      'notice.sessionBound': '已绑定新的工作会话。',
+      'notice.sessionOpenFailed': '无法打开工作会话：{message}',
+      'notice.sessionRebind': '已清除旧绑定，正在新建工作会话…',
+      'session.label': '工作会话：{id}',
+      'session.unbound': '尚未绑定工作会话，执行任务时会自动新建并绑定一个固定会话。',
+      'session.open': '打开会话',
+      'session.rebind': '新建并改绑',
+      'session.boundAt': '绑定于 {date}',
       'label.text': '直接粘贴文本',
       'label.file': '文件路径',
       'label.path': '路径',
@@ -313,6 +323,14 @@ window.__ModuleLoader__.load({
       'upload.copyHint': 'The uploaded file is stored in the workspace, so moving or deleting the original does not affect it.',
       'notice.jdDuplicate': 'This job description has already been imported.',
       'notice.notesDuplicate': 'These interview notes have already been imported.',
+      'notice.noWorkspace': 'No workspace is available. Open or create a workspace in the sidebar, then try again.',
+      'notice.sessionTimeout': 'Timed out creating a work session. Try again or open a session in the sidebar.',
+      'notice.sessionBound': 'A new work session is now bound.',
+      'notice.sessionOpenFailed': 'Could not open the work session: {message}',
+      'session.label': 'Work session: {id}',
+      'session.unbound': 'No work session bound yet. A dedicated session is created and bound automatically on first use.',
+      'session.open': 'Open session',
+      'session.rebind': 'New and rebind',
       'state.loading': 'Loading…',
       'state.empty': 'Nothing here yet',
       'state.noDoc': 'No document yet. Use the button below to have the assistant generate it in the chat session.',
@@ -331,7 +349,7 @@ window.__ModuleLoader__.load({
 
     // ---- shared panel state (the slot entries are separate React roots) ----
     const store = (() => {
-      let state = { open: false, tab: 'overview', sessionId: null, localeRev: 0 }
+      let state = { tab: 'overview', sessionId: null, localeRev: 0, boundSessionId: '', boundAt: null, bindingLoaded: false, autoNotice: null }
       const listeners = new Set()
       return {
         get: () => state,
@@ -348,6 +366,13 @@ window.__ModuleLoader__.load({
     const useStore = selector => useSyncExternalStore(store.subscribe, () => selector(store.get()))
 
     const CSS = `
+.ivw-page{display:flex;flex-direction:column;width:100%;height:100%;box-sizing:border-box;overflow:hidden;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.5}
+.ivw-page-head{flex:none;display:flex;flex-direction:column;gap:8px;width:100%;max-width:1060px;margin:0 auto;box-sizing:border-box;padding:14px 18px 10px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.ivw-page-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ivw-page-body{flex:1;overflow:auto;width:100%;max-width:1060px;margin:0 auto;box-sizing:border-box;padding:12px 18px 28px}
+.ivw-page .ivw-notice{margin:0}
+.ivw-sessionbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.ivw-session-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);overflow-wrap:anywhere}
 .ivw-nav-btn{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:14px;line-height:1;cursor:pointer;text-align:left}
 .ivw-nav-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .ivw-nav-btn.is-active{color:var(--dsw-alias-brand-primary)}
@@ -491,11 +516,96 @@ window.__ModuleLoader__.load({
     async function runInSession(sessionId, line) {
       if (!sessionId) throw new Error(t('notice.noSession'))
       const answered = await clientCtx.remote.commands.execute(sessionId, line, [])
-      if (!answered.ok) throw new Error(answered.error.message)
+      if (!answered.ok) {
+        const error = new Error(answered.error.message || answered.error.code || t('notice.noSession'))
+        error.code = answered.error.code
+        throw error
+      }
       if (answered.value === undefined) throw new Error(t('notice.noSession'))
       const outcome = answered.value.result
       if (outcome.kind === 'error') throw new Error(outcome.text)
       return outcome.text
+    }
+
+    // ---- fixed work session: persisted binding, auto create on first use ----
+    let ensureSessionPromise = null
+
+    function openSessionView(sessionId) {
+      try {
+        const workspace = clientCtx === null ? undefined : clientCtx.get('uiWorkspace')
+        if (workspace && typeof workspace.openSession === 'function') workspace.openSession(sessionId)
+      } catch {
+        // Navigation is best-effort; the task has already been queued in the bound session.
+      }
+    }
+
+    async function loadBinding() {
+      try {
+        const settings = await call('settings.get')
+        store.set({ boundSessionId: settings.sessionId || '', boundAt: settings.boundAt ?? null, bindingLoaded: true })
+      } catch {
+        store.set({ bindingLoaded: true })
+      }
+    }
+
+    async function clearBinding() {
+      store.set({ boundSessionId: '', boundAt: null, bindingLoaded: true })
+      try { await call('settings.clear') } catch { /* the in-memory binding is cleared anyway */ }
+    }
+
+    async function waitForActiveSession(before, timeoutMs) {
+      const started = Date.now()
+      for (;;) {
+        const id = store.get().sessionId
+        if (id && (id !== before || Date.now() - started > 900)) return id
+        if (Date.now() - started > timeoutMs) return id || null
+        await new Promise(resolve => setTimeout(resolve, 100))
+      }
+    }
+
+    async function ensureWorkSession() {
+      if (!store.get().bindingLoaded) await loadBinding()
+      const existing = store.get().boundSessionId
+      if (existing !== '') return existing
+      if (ensureSessionPromise !== null) return await ensureSessionPromise
+      ensureSessionPromise = (async () => {
+        if (store.get().boundSessionId !== '') return store.get().boundSessionId
+        const workspace = clientCtx === null ? undefined : clientCtx.get('uiWorkspace')
+        if (!workspace || typeof workspace.startSession !== 'function') throw new Error(t('notice.noWorkspace'))
+        const before = store.get().sessionId
+        workspace.startSession(undefined, { clearPreviousDraft: false })
+        const sessionId = await waitForActiveSession(before, 8000)
+        if (!sessionId) throw new Error(t('notice.sessionTimeout'))
+        try { await call('settings.bind', { sessionId }) } catch { /* keep the in-memory binding if persistence fails */ }
+        store.set({ boundSessionId: sessionId, boundAt: new Date().toISOString(), bindingLoaded: true })
+        return sessionId
+      })()
+      try {
+        return await ensureSessionPromise
+      } finally {
+        ensureSessionPromise = null
+      }
+    }
+
+    const sessionLost = error => error instanceof Error && (error.code === 'session-not-found' || /session[^\n]*(?:not found|不存在)|会话[^\n]*(?:不存在|已归档)|archived/i.test(error.message || ''))
+
+    /** Execute one slash command in the bound work session; rebinds once if that session disappeared. */
+    async function sendToWorkSession(line, options = {}) {
+      if (!store.get().bindingLoaded) await loadBinding()
+      let sessionId = store.get().boundSessionId
+      let created = false
+      if (sessionId === '') { sessionId = await ensureWorkSession(); created = true }
+      let text
+      try {
+        text = await runInSession(sessionId, line)
+      } catch (error) {
+        if (created || !sessionLost(error)) throw error
+        await clearBinding()
+        sessionId = await ensureWorkSession()
+        text = await runInSession(sessionId, line)
+      }
+      if (options.open !== false) openSessionView(sessionId)
+      return { sessionId, text }
     }
 
     // ---- helpers ----

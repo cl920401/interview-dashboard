@@ -164,6 +164,22 @@ test('RPC channel rejects non-owner peers and maps routes', async () => {
   assert.equal(allowed.value.retention.maxMocks, 3)
   const unknown = await handler('nope', {}, undefined, { principal: { kind: 'owner' } })
   assert.equal(unknown.error.code, 'unknown-endpoint')
+  const emptySettings = await handler('settings.get', {}, undefined, { principal: { kind: 'owner' } })
+  assert.equal(emptySettings.ok, true)
+  assert.equal(emptySettings.value.sessionId, '')
+  const bound = await handler('settings.bind', { sessionId: 'ses-workbench-1' }, undefined, { principal: { kind: 'owner' } })
+  assert.equal(bound.ok, true)
+  assert.equal(bound.value.sessionId, 'ses-workbench-1')
+  const readBack = await handler('settings.get', {}, undefined, { principal: { kind: 'owner' } })
+  assert.equal(readBack.value.sessionId, 'ses-workbench-1')
+  const cleared = await handler('settings.clear', {}, undefined, { principal: { kind: 'owner' } })
+  assert.equal(cleared.ok, true)
+  assert.equal((await handler('settings.get', {}, undefined, { principal: { kind: 'owner' } })).value.sessionId, '')
+  await assert.rejects(() => handler('settings.bind', { sessionId: '' }, undefined, { principal: { kind: 'owner' } }).then(result => {
+    if (!result.ok) throw new Error(result.error.message)
+    return result.value
+  }), /不能为空/)
+
   const begun = await handler('upload.begin', { kind: 'resume', filename: 'a.md', size: 10 }, undefined, { principal: { kind: 'owner' } })
   assert.equal(begun.ok, true)
   assert.match(begun.value.url, /^\/interview-workbench\/upload\/[a-f0-9]{32}$/)
