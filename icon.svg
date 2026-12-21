@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <mask id="ivc-check-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="36" height="36">
+      <rect width="36" height="36" fill="#fff"/>
+      <path d="M11.5 16.2l4.6 4.6 8.4-9" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <path mask="url(#ivc-check-cut)" fill="#3B7BEA" d="M9 5h18a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5h-8.5L12 32v-6H9a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5z"/>
+</svg>

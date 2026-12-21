@@ -1,0 +1,1664 @@
+window.__ModuleLoader__.load({
+  id: '@local/dsh-interview-workbench',
+  factory(require) {
+    const React = require('react')
+    const h = React.createElement
+    const { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } = React
+
+    const NS = 'interviewWorkbench'
+    const CHANNEL = '/interview-workbench'
+    const TABS = ['overview', 'resume', 'jd', 'interview', 'mock', 'prep', 'weakness', 'question']
+    const DOC_KEYS = {
+      resume: ['resume', 'text'],
+      jd: ['analysis', 'text'],
+      interview: ['notes', 'transcript', 'analysis', 'raw'],
+      mock: ['evaluation', 'record'],
+      prep: ['outline', 'plan', 'questions', 'pitch', 'review'],
+    }
+    const AUTO_QUEUE = new Set()
+
+    const zh = {
+      'entry.label': '面试工作台',
+      'entry.title': '打开面试工作台面板',
+      'panel.title': '面试工作台',
+      'panel.close': '关闭',
+      'panel.refresh': '刷新',
+      'tab.overview': '概览',
+      'tab.resume': '简历',
+      'tab.jd': '岗位 JD',
+      'tab.interview': '面试',
+      'tab.mock': '模拟面试',
+      'tab.prep': '备战',
+      'tab.weakness': '薄弱点',
+      'tab.question': '题库',
+      'kind.resume': '简历',
+      'kind.jd': '岗位 JD',
+      'kind.interview': '面试记录',
+      'kind.mock': '模拟面试',
+      'kind.prep': '备战',
+      'doc.resume': '我的简历',
+      'doc.text': '原文',
+      'doc.analysis': '分析',
+      'doc.notes': '面试笔记',
+      'doc.transcript': '转写稿',
+      'doc.raw': '原始识别',
+      'doc.evaluation': '评估',
+      'doc.record': '面试记录',
+      'doc.outline': '准备大纲',
+      'doc.plan': '备战计划',
+      'doc.questions': '押题与提纲',
+      'doc.pitch': '自我介绍与项目讲述',
+      'doc.review': '复盘',
+      'status.pending': '待整理',
+      'status.needs-text': '待补文本',
+      'status.ready': '已整理',
+      'status.analyzed': '已分析',
+      'status.imported': '待整理',
+      'status.transcribing': '转写中',
+      'status.transcribed': '待整理',
+      'status.draft': '进行中',
+      'status.active': '进行中',
+      'status.completed': '已完成',
+      'status.planned': '待生成',
+      'status.preparing': '准备中',
+      'status.done': '已结束',
+      'badge.default': '当前简历',
+      'action.back': '返回',
+      'action.refresh': '刷新',
+      'action.delete': '删除',
+      'action.confirmDelete': '确认删除？',
+      'action.cancel': '取消',
+      'action.import': '导入',
+      'action.importing': '处理中…',
+      'action.collapse': '收起',
+      'action.organize': '整理成我的简历',
+      'action.regenerate': '重新整理',
+      'action.analyze': '分析 JD',
+      'action.reanalyze': '重新分析',
+      'action.makeOutline': '生成准备大纲',
+      'action.refreshOutline': '刷新大纲与计划',
+      'action.targetMock': '针对性模拟面试',
+      'action.targetMockStart': '开始针对性模拟',
+      'action.setDefault': '设为当前简历',
+      'action.startTranscribe': '导入并开始转写',
+      'action.retranscribe': '重新转写',
+      'action.makeTranscript': '整理转写稿和分析',
+      'action.makeAnalysis': '整理面试分析',
+      'action.startMock': '开始模拟面试',
+      'action.continueMock': '继续模拟',
+      'action.newMock': '再模拟一次',
+      'action.toggleDone': '标记已结束',
+      'action.toggleOpen': '重新打开',
+      'action.loadMore': '加载更多',
+      'action.drill': '练这个',
+      'state.loading': '加载中…',
+      'state.empty': '暂无内容',
+      'state.noDoc': '还没有生成文档。点击下方按钮，让助手在会话里生成。',
+      'state.noSession': '当前没有活动会话；请先在会话中打开面板，生成类操作才能发到聊天里执行。',
+      'notice.transport': '面板连不上本机服务：请确认插件已启用，或重启桌面应用。',
+      'notice.noSession': '当前没有活动会话，无法发送整理任务。',
+      'notice.sent': '任务已发送到当前会话，请到聊天里查看进度。',
+      'notice.readFailed': '加载失败：{message}',
+      'notice.resumeImported': '简历已导入，等待整理。',
+      'notice.resumeDuplicate': '这份简历已经导入过了。',
+      'notice.resumeSent': '已发送简历整理任务。',
+      'notice.jdImported': '岗位 JD 已导入，等待分析。',
+      'notice.jdSent': '已发送 JD 分析任务。',
+      'notice.notesImported': '面试笔记已导入，等待整理。',
+      'notice.notesSent': '已发送面试整理任务。',
+      'notice.audioImported': '面试音频已导入，已开始后台转写。',
+      'notice.audioDuplicate': '这条音频已经导入过了。',
+      'notice.transcribeStarted': '已开始转写，可关闭面板等待；识别完成后会自动发送整理任务。',
+      'notice.autoOrganize': '音频识别完成，已自动发送整理任务。',
+      'notice.autoOrganizeFailed': '音频识别完成，但整理任务发送失败：{message}',
+      'notice.jobCancelled': '已取消转写，已识别片段保留。',
+      'notice.deleted': '已删除。',
+      'notice.planUpdated': '计划已更新。',
+      'notice.prepCreated': '备战已创建。',
+      'notice.mockDraftDiscarded': '新建模拟会丢弃未完成的草稿。',
+      'entry.resumePath': '简历文件路径（PDF / DOCX / DOC / RTF / MD / TXT）',
+      'entry.jdPath': 'JD 文件路径（PDF / DOCX / MD / TXT）',
+      'entry.audioPath': '音频或视频文件路径（m4a / mp3 / wav / mp4 等）',
+      'entry.notesPath': '笔记文件路径（MD / TXT / DOCX / PDF）',
+      'label.text': '直接粘贴文本',
+      'label.file': '文件路径',
+      'label.path': '路径',
+      'label.title': '标题（可选）',
+      'label.company': '公司（可选）',
+      'label.role': '岗位（可选）',
+      'label.round': '轮次（可选，例如 一面）',
+      'label.date': '面试日期（可选）',
+      'label.language': '识别语言',
+      'label.auto': '导入后自动发到当前会话整理',
+      'label.autoAnalyze': '导入后自动分析',
+      'label.autoOrganize': '识别完成后自动整理',
+      'label.resume': '基于简历',
+      'label.jdTarget': '目标 JD（可选）',
+      'label.style': '面试官风格',
+      'label.focus': '侧重点（可选）',
+      'label.interviewAt': '面试时间（可选）',
+      'label.notesText': '粘贴面试笔记',
+      'label.jdText': '粘贴岗位 JD',
+      'style.standard': '标准',
+      'style.strict': '严格',
+      'style.stress': '压力',
+      'resume.import': '导入简历',
+      'resume.hint': '支持 PDF、DOCX、DOC、RTF、MD、TXT；导入后自动提取原文，并整理成「我的简历」。',
+      'resume.empty': '还没有简历。导入一份简历后，模拟面试、准备大纲都会基于它。',
+      'resume.reimport': '重新导入',
+      'jd.import': '导入岗位 JD',
+      'jd.hint': '支持粘贴文本或导入 PDF、DOCX、MD、TXT 文件；导入后自动分析岗位要求和考察重点。',
+      'jd.empty': '还没有岗位 JD。导入后可以生成面试准备大纲和针对性模拟面试。',
+      'jd.keywords': '技术关键词',
+      'jd.level': '级别判断',
+      'jd.focus': '考察重点',
+      'jd.rounds': '预测轮次',
+      'interview.empty': '还没有面试记录。导入面试音频或面试笔记，自动整理成转写稿和面试分析。',
+      'interview.importAudio': '导入面试音频',
+      'interview.importNotes': '导入面试笔记',
+      'interview.jobs': '转写任务',
+      'interview.audioHint': '支持 m4a、mp3、wav、mp4 等；音频不复制，只在本机识别（不上传）。',
+      'interview.notesHint': '粘贴或导入面试笔记，助手会整理成面试分析（问答形式可补转写稿）并沉淀薄弱点。',
+      'mock.create': '新建模拟面试',
+      'mock.hint': '四个环节：自我介绍 → 技术栈八股 → 项目白板 → 设计题。技术范围根据简历与 JD 确定，不预设技术栈。',
+      'mock.empty': '还没有已完成的模拟面试。',
+      'mock.retention': '系统仅保留最近 3 次已完成的模拟面试；更早的记录会被自动清理，提炼出的薄弱点和题目保留。',
+      'mock.needResume': '还没有简历，建议先导入简历；没有简历时模拟面试会让你自选项目。',
+      'mock.draftNotice': '有一场未完成的模拟面试草稿，新建会丢弃它。',
+      'mock.scores': '环节得分',
+      'mock.scope': '本场技术范围',
+      'score.intro': '自我介绍',
+      'score.tech': '技术栈八股',
+      'score.project': '项目白板',
+      'score.design': '设计题',
+      'score.total': '总分',
+      'prep.create': '新建备战',
+      'prep.empty': '还没有备战计划。可以导入岗位 JD 后生成准备大纲，或直接新建备战。',
+      'prep.noDate': '未设置面试时间',
+      'prep.progress': '计划进度 {done}/{total}',
+      'prep.planEmpty': '还没有结构化计划。生成备战方案后，这里会按天列出任务，可直接勾选打卡。',
+      'prep.hint': '新建后会发送到当前会话：根据当前简历和关联 JD 生成准备大纲、押题、自我介绍/项目讲述和按天计划。',
+      'prep.linkedJd': '关联 JD',
+      'prep.plan': '备战计划',
+      'prep.hasMocks': '关联模拟',
+      'countdown.days': '还有 {days} 天',
+      'countdown.today': '今天面试',
+      'countdown.past': '已过 {days} 天',
+      'countdown.unknown': '时间未定',
+      'weakness.empty': '还没有沉淀薄弱点。整理一场面试记录后会自动汇总到这里。',
+      'weakness.open': '待攻克',
+      'weakness.practicing': '练习中',
+      'weakness.mastered': '已掌握',
+      'weakness.all': '全部',
+      'weakness.severity.high': '高',
+      'weakness.severity.medium': '中',
+      'weakness.severity.low': '低',
+      'weakness.allSeverity': '全部严重度',
+      'weakness.allTags': '全部标签',
+      'weakness.evidence': '证据',
+      'weakness.practice': '已练 {count} 次',
+      'weakness.suggestion': '改进建议',
+      'question.empty': '题库还是空的。整理面试记录或完成模拟面试后，真题会自动汇总到这里。',
+      'question.allMastery': '全部掌握度',
+      'question.allCategories': '全部分类',
+      'mastery.weak': '薄弱',
+      'mastery.ok': '一般',
+      'mastery.strong': '熟练',
+      'question.asked': '被问 {count} 次',
+      'question.outline': '答题提纲',
+      'question.expand': '展开提纲',
+      'question.collapse': '收起提纲',
+      'overview.empty': '还没有数据。从「简历」或「岗位 JD」开始导入资料。',
+      'overview.currentResume': '当前简历',
+      'overview.noResume': '还没有简历',
+      'overview.activePreps': '进行中的备战',
+      'overview.recentMocks': '最近模拟面试',
+      'overview.topWeaknesses': '待攻克薄弱点',
+      'overview.recentInterviews': '最近面试记录',
+      'overview.noActive': '没有进行中的备战',
+      'overview.noMocks': '还没有模拟面试',
+      'overview.noWeaknesses': '没有待攻克的薄弱点',
+      'overview.noInterviews': '还没有面试记录',
+      'overview.goto': '去处理',
+      'overview.countResume': '简历',
+      'overview.countJd': '岗位 JD',
+      'overview.countInterview': '面试记录',
+      'overview.countPrep': '备战',
+      'overview.countWeakness': '待攻克',
+      'overview.countMastered': '已掌握',
+      'overview.countQuestion': '题库',
+      'overview.countMock': '模拟（最近 3 次）',
+      'job.queued': '排队中',
+      'job.preparing-model': '准备语音模型',
+      'job.converting': '转换音频',
+      'job.chunking': '切分音频',
+      'job.transcribing': '识别中 {done}/{total}',
+      'job.done': '识别完成',
+      'job.failed': '识别失败',
+      'job.cancelled': '已取消',
+      'job.cancel': '取消转写',
+      'job.progress': '第 {done} / {total} 段',
+      'audio.title': '原始录音',
+      'audio.error': '无法播放该文件，原文件可能已被移动。',
+      'audio.hint': '点击转写稿里的时间可跳转到录音对应位置。',
+      'detail.meta': '创建于 {date}',
+      'detail.source': '来源文件：{name}',
+      'detail.noDocs': '没有可用文档',
+      'markdown.more': '文档较长，已加载 {loaded} / {total} 字',
+      'detail.failed': '操作失败：{message}',
+    }
+
+    const en = {
+      'entry.label': 'Interview Workbench',
+      'entry.title': 'Open Interview Workbench',
+      'panel.title': 'Interview Workbench',
+      'panel.close': 'Close',
+      'panel.refresh': 'Refresh',
+      'tab.overview': 'Overview',
+      'tab.resume': 'Resume',
+      'tab.jd': 'Job JD',
+      'tab.interview': 'Interviews',
+      'tab.mock': 'Mocks',
+      'tab.prep': 'Prep',
+      'tab.weakness': 'Weaknesses',
+      'tab.question': 'Question bank',
+      'action.back': 'Back',
+      'action.refresh': 'Refresh',
+      'action.delete': 'Delete',
+      'action.confirmDelete': 'Confirm delete?',
+      'action.cancel': 'Cancel',
+      'action.import': 'Import',
+      'action.organize': 'Build my resume',
+      'action.regenerate': 'Rebuild',
+      'action.analyze': 'Analyze JD',
+      'action.makeOutline': 'Generate prep outline',
+      'action.setDefault': 'Set as current resume',
+      'action.startTranscribe': 'Import and transcribe',
+      'action.makeTranscript': 'Organize transcript & analysis',
+      'action.startMock': 'Start mock interview',
+      'action.drill': 'Practice',
+      'state.loading': 'Loading…',
+      'state.empty': 'Nothing here yet',
+      'state.noDoc': 'No document yet. Use the button below to have the assistant generate it in the chat session.',
+      'state.noSession': 'No active session. Open the panel from a chat session to send generation tasks.',
+    }
+
+    let clientCtx = null
+    let translate = key => key
+    const t = (key, vars) => {
+      let value = translate(key)
+      if (value === key && zh[key] !== undefined) value = zh[key]
+      if (value === undefined) value = key
+      if (vars) value = String(value).replace(/\{(\w+)\}/g, (whole, name) => (vars[name] === undefined ? whole : String(vars[name])))
+      return value
+    }
+
+    // ---- shared panel state (the slot entries are separate React roots) ----
+    const store = (() => {
+      let state = { open: false, tab: 'overview', sessionId: null, localeRev: 0 }
+      const listeners = new Set()
+      return {
+        get: () => state,
+        set(patch) {
+          state = { ...state, ...patch }
+          for (const listener of [...listeners]) listener()
+        },
+        subscribe(listener) {
+          listeners.add(listener)
+          return () => { listeners.delete(listener) }
+        },
+      }
+    })()
+    const useStore = selector => useSyncExternalStore(store.subscribe, () => selector(store.get()))
+
+    const CSS = `
+.ivw-nav-btn{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:14px;line-height:1;cursor:pointer;text-align:left}
+.ivw-nav-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.ivw-nav-btn.is-active{color:var(--dsw-alias-brand-primary)}
+.ivw-nav-btn:focus-visible,.ivw-btn:focus-visible,.ivw-tab:focus-visible,.ivw-seg:focus-visible,.ivw-input:focus-visible,.ivw-select:focus-visible,.ivw-textarea:focus-visible,.ivw-card-btn:focus-visible,.ivw-seek:focus-visible,.ivw-chip:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.ivw-overlay{position:fixed;inset:0;z-index:40;display:flex;justify-content:flex-end;pointer-events:none}
+.ivw-backdrop{position:absolute;inset:0;background:var(--dsw-alias-bg-mask-1);pointer-events:auto}
+.ivw-panel{position:relative;display:flex;flex-direction:column;width:min(820px,100vw);height:100%;box-sizing:border-box;background:var(--dsw-alias-bg-overlay);border-left:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.5;pointer-events:auto}
+.ivw-panel:focus{outline:none}
+.ivw-header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.ivw-title{flex:none;font-size:15px;font-weight:600}
+.ivw-icon{flex:none}
+.ivw-spacer{flex:1}
+.ivw-tabs{display:flex;gap:2px;padding:6px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);overflow-x:auto}
+.ivw-tab{padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.ivw-tab:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.ivw-tab.is-active{color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:inset 0 -2px 0 var(--dsw-alias-brand-primary)}
+.ivw-tab-count{margin-left:5px;font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary)}
+.ivw-body{flex:1;overflow:auto;padding:12px 14px 24px}
+.ivw-section{display:flex;flex-direction:column;gap:12px}
+.ivw-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.ivw-card-title{font-size:14px;font-weight:600}
+.ivw-hint,.ivw-field-label,.ivw-meta,.ivw-eyebrow,.ivw-card-sub,.ivw-stat span,.ivw-toolbar-count{color:var(--dsw-alias-label-secondary)}
+.ivw-hint{font-size:12px}
+.ivw-eyebrow{flex:1;min-width:0;font-size:11px;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ivw-counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ivw-count{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2)}
+.ivw-count b{font-size:18px}
+.ivw-count span{font-size:12px;color:var(--dsw-alias-label-secondary)}
+.ivw-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ivw-field-label{font-size:12px}
+.ivw-input,.ivw-select,.ivw-textarea{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}
+.ivw-textarea{min-height:84px;resize:vertical}
+.ivw-select-inline{width:auto;padding:4px 6px;font-size:12px}
+.ivw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ivw-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ivw-actions,.ivw-tab-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ivw-btn{padding:7px 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;cursor:pointer}
+.ivw-btn:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary)}
+.ivw-btn:disabled{opacity:.55;cursor:default}
+.ivw-btn-primary{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base)}
+.ivw-btn-danger{border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-label-primary)}
+.ivw-btn-danger.is-armed{background:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-bg-base)}
+.ivw-btn-small{padding:4px 8px;font-size:12px}
+.ivw-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer}
+.ivw-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.ivw-card-btn{display:flex;flex-direction:column;gap:6px;width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ivw-card-btn:hover{border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
+.ivw-card-top{display:flex;align-items:center;gap:8px}
+.ivw-card-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ivw-card-sub{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ivw-row{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ivw-row:hover{border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
+.ivw-row-main{flex:1;min-width:0}
+.ivw-row-title{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ivw-row-sub{font-size:12px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ivw-tags{display:flex;flex-wrap:wrap;gap:4px}
+.ivw-tag{max-width:100%;padding:1px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:4px;background:var(--dsw-alias-bg-layer-2);font-size:11px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ivw-badge{flex:none;display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.ivw-badge.is-ok{color:var(--dsw-alias-state-success-primary,#16a34a);border-color:currentColor}
+.ivw-badge.is-warn{color:var(--dsw-alias-state-warning-primary,#d97706);border-color:currentColor}
+.ivw-badge.is-error{color:var(--dsw-alias-state-error-primary);border-color:currentColor}
+.ivw-badge.is-busy{color:var(--dsw-alias-brand-primary);border-color:currentColor}
+.ivw-notice{display:flex;align-items:flex-start;gap:8px;margin:0 14px 8px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l2);border-left:3px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-size:12px}
+.ivw-notice.is-error{border-left-color:var(--dsw-alias-state-error-primary)}
+.ivw-notice.is-success{border-left-color:var(--dsw-alias-state-success-primary,#16a34a)}
+.ivw-notice.is-warn{border-left-color:var(--dsw-alias-state-warning-primary,#d97706)}
+.ivw-notice-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.ivw-progress{height:6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
+.ivw-progress-bar{height:100%;border-radius:999px;background:var(--dsw-alias-brand-primary);transition:width .2s}
+.ivw-empty{padding:20px 8px;color:var(--dsw-alias-label-secondary);font-size:13px;text-align:center}
+.ivw-detail-head{display:flex;flex-direction:column;gap:6px}
+.ivw-detail-title{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.ivw-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;overflow-wrap:anywhere}
+.ivw-doc-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.ivw-doc-tab{padding:4px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer}
+.ivw-doc-tab.is-active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-brand-primary)}
+.ivw-doc{min-height:80px;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);overflow-wrap:anywhere}
+.ivw-md{font-size:13px;line-height:1.7}
+.ivw-md h2,.ivw-md h3,.ivw-md h4,.ivw-md h5,.ivw-md h6{margin:14px 0 6px;line-height:1.4}
+.ivw-md h2{font-size:17px}.ivw-md h3{font-size:15px}.ivw-md h4{font-size:14px}.ivw-md h5,.ivw-md h6{font-size:13px}
+.ivw-md p{margin:6px 0;white-space:pre-wrap}
+.ivw-md ul,.ivw-md ol{margin:6px 0;padding-left:22px}
+.ivw-md li{margin:3px 0;white-space:pre-wrap}
+.ivw-quote{margin:8px 0;padding:6px 10px;border-left:3px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);font-size:12px;white-space:pre-wrap}
+.ivw-code{margin:8px 0;padding:9px 11px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.ivw-table-wrap{overflow-x:auto;margin:8px 0}
+.ivw-table{border-collapse:collapse;font-size:12px;min-width:60%}
+.ivw-table th,.ivw-table td{padding:5px 8px;border:1px solid var(--dsw-alias-border-l1);text-align:left;vertical-align:top}
+.ivw-table th{background:var(--dsw-alias-bg-layer-2)}
+.ivw-md-heading{margin:12px 0 4px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ivw-seek{padding:2px 7px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-brand-primary);font:inherit;font-size:11px;cursor:pointer}
+.ivw-job{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--dsw-alias-border-l1)}
+.ivw-job:first-child{border-top:0}
+.ivw-job-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ivw-job-title{flex:1;min-width:120px;font-size:12px}
+.ivw-plan-group{display:flex;flex-direction:column;gap:6px}
+.ivw-plan-date{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);margin-top:6px}
+.ivw-plan-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1)}
+.ivw-plan-item.is-done{opacity:.62}
+.ivw-plan-item.is-done .ivw-plan-title{text-decoration:line-through}
+.ivw-plan-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ivw-plan-title{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.ivw-plan-sub{font-size:11px;color:var(--dsw-alias-label-secondary);display:flex;flex-wrap:wrap;gap:4px 10px}
+.ivw-evidence{display:flex;flex-direction:column;gap:4px;padding:6px 8px;border-left:2px solid var(--dsw-alias-border-l2);font-size:12px;color:var(--dsw-alias-label-secondary);white-space:pre-wrap}
+.ivw-score-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.ivw-score-label{width:84px;flex:none;color:var(--dsw-alias-label-secondary)}
+.ivw-score-bar{flex:1;height:6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
+.ivw-score-bar>div{height:100%;background:var(--dsw-alias-brand-primary);border-radius:999px}
+.ivw-score-num{width:28px;text-align:right;flex:none}
+.ivw-preview{max-height:220px;overflow:hidden;mask-image:linear-gradient(#000 70%,transparent)}
+.ivw-audio{width:100%}
+.ivw-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ivw-toolbar-count{margin-left:auto;font-size:12px}
+.ivw-segmented{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2)}
+.ivw-seg{padding:3px 8px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.ivw-seg.is-active{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-weight:600}
+.ivw-link{color:var(--dsw-alias-brand-primary);cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline}
+@media(max-width:520px){.ivw-counts{grid-template-columns:repeat(2,1fr)}.ivw-grid,.ivw-grid-3{grid-template-columns:1fr}.ivw-title{display:none}}
+`
+
+    // ---- host calls ----
+    const messageOf = error => (error instanceof Error ? error.message : String(error))
+
+    async function call(endpoint, payload = {}) {
+      const connection = clientCtx === null ? undefined : clientCtx.get('connection')
+      if (!connection) throw new Error(t('notice.transport'))
+      let result
+      try {
+        result = await connection.rpc.call(CHANNEL, endpoint, payload)
+      } catch (error) {
+        const message = messageOf(error)
+        if (/HTTP (?:404|405)\b/.test(message)) throw new Error(t('notice.transport'))
+        throw error
+      }
+      if (!result.ok) throw new Error(result.error.message || result.error.code)
+      return result.value
+    }
+
+    async function runInSession(sessionId, line) {
+      if (!sessionId) throw new Error(t('notice.noSession'))
+      const answered = await clientCtx.remote.commands.execute(sessionId, line, [])
+      if (!answered.ok) throw new Error(answered.error.message)
+      if (answered.value === undefined) throw new Error(t('notice.noSession'))
+      const outcome = answered.value.result
+      if (outcome.kind === 'error') throw new Error(outcome.text)
+      return outcome.text
+    }
+
+    // ---- helpers ----
+    const formatDate = iso => {
+      if (!iso) return ''
+      const date = new Date(iso)
+      return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString()
+    }
+    const formatDateTime = iso => {
+      if (!iso) return ''
+      const date = new Date(iso)
+      return Number.isNaN(date.getTime()) ? '' : date.toLocaleString()
+    }
+    const toSeconds = text => String(text).split(':').map(Number).reduce((total, part) => total * 60 + part, 0)
+    const formatClock = seconds => {
+      const total = Math.max(0, Math.floor(Number(seconds) || 0))
+      const h = Math.floor(total / 3600)
+      const m = Math.floor((total % 3600) / 60)
+      const s = total % 60
+      return (h > 0 ? `${String(h).padStart(2, '0')}:` : '') + `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+    }
+    const toIsoOrEmpty = localValue => {
+      if (!localValue) return ''
+      const d = new Date(localValue)
+      return Number.isNaN(d.getTime()) ? '' : d.toISOString()
+    }
+    function countdownInfo(iso) {
+      if (!iso) return null
+      const target = new Date(iso)
+      if (Number.isNaN(target.getTime())) return null
+      const now = new Date()
+      const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+      const days = Math.round((startOfDay(target) - startOfDay(now)) / 86400000)
+      return { days }
+    }
+    const countdownText = info => {
+      if (!info) return t('countdown.unknown')
+      if (info.days < 0) return t('countdown.past', { days: -info.days })
+      if (info.days === 0) return t('countdown.today')
+      return t('countdown.days', { days: info.days })
+    }
+    const severityLabel = value => t('weakness.severity.' + (value || 'medium'))
+    const statusTone = status => {
+      if (status === 'ready' || status === 'analyzed' || status === 'completed' || status === 'done') return ' is-ok'
+      if (status === 'transcribing') return ' is-busy'
+      if (status === 'needs-text') return ' is-error'
+      if (status === 'pending' || status === 'imported' || status === 'transcribed' || status === 'planned') return ' is-warn'
+      if (status === 'preparing' || status === 'draft' || status === 'active') return ' is-busy'
+      return ''
+    }
+    function useBusy() {
+      const [busy, setBusy] = useState(false)
+      const run = useCallback(async (fn) => {
+        setBusy(true)
+        try { return await fn() } finally { setBusy(false) }
+      }, [])
+      return [busy, run]
+    }
+
+    // ---- markdown rendering ----
+    function Markdown({ text, onSeek }) {
+      const blocks = []
+      const lines = String(text ?? '').split('\n')
+      let i = 0
+      const listRe = /^\s*([-*+]|\d+[.)])\s+/
+      while (i < lines.length) {
+        const line = lines[i]
+        const trimmed = line.trim()
+        if (trimmed === '') { i++; continue }
+        if (trimmed.startsWith('```')) {
+          const start = i
+          i++
+          const buf = []
+          while (i < lines.length && !lines[i].trim().startsWith('```')) { buf.push(lines[i]); i++ }
+          i++
+          blocks.push(h('pre', { key: 'c' + start, className: 'ivw-code' }, buf.join('\n')))
+          continue
+        }
+        const heading = /^(#{1,6})\s+(.*)$/.exec(line)
+        if (heading) {
+          const tag = 'h' + Math.min(6, Math.max(2, heading[1].length))
+          const timeMatch = /\[(\d{1,2}:\d{2}(?::\d{2})?)/.exec(heading[2])
+          if (onSeek && timeMatch) {
+            blocks.push(h('div', { key: 'h' + i, className: 'ivw-md-heading' },
+              h('button', { type: 'button', className: 'ivw-seek', onClick: () => onSeek(toSeconds(timeMatch[1])) }, '▶ ' + timeMatch[1]),
+              h(tag, { style: { margin: 0 } }, heading[2])))
+          } else {
+            blocks.push(h(tag, { key: 'h' + i, className: 'ivw-md-heading' }, heading[2]))
+          }
+          i++
+          continue
+        }
+        if (/^>\s?/.test(trimmed)) {
+          const start = i
+          const buf = []
+          while (i < lines.length && /^>\s?/.test(lines[i].trim())) { buf.push(lines[i].trim().replace(/^>\s?/, '')); i++ }
+          blocks.push(h('blockquote', { key: 'q' + start, className: 'ivw-quote' }, buf.join('\n')))
+          continue
+        }
+        if (/^(-{3,}|\*{3,}|_{3,})\s*$/.test(trimmed)) { blocks.push(h('hr', { key: 'hr' + i })); i++; continue }
+        if (listRe.test(line)) {
+          const start = i
+          const ordered = /^\s*\d+[.)]\s+/.test(line)
+          const items = []
+          while (i < lines.length && listRe.test(lines[i])) { items.push(lines[i].replace(listRe, '')); i++ }
+          blocks.push(h(ordered ? 'ol' : 'ul', { key: 'l' + start }, items.map((item, index) => h('li', { key: index }, item))))
+          continue
+        }
+        if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1])) {
+          const start = i
+          const parseRow = row => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim())
+          const head = parseRow(line)
+          i += 2
+          const rows = []
+          while (i < lines.length && /\|/.test(lines[i]) && lines[i].trim() !== '') { rows.push(parseRow(lines[i])); i++ }
+          blocks.push(h('div', { key: 't' + start, className: 'ivw-table-wrap' },
+            h('table', { className: 'ivw-table' },
+              h('thead', null, h('tr', null, head.map((cell, index) => h('th', { key: index }, cell)))),
+              h('tbody', null, rows.map((row, ri) => h('tr', { key: ri }, row.map((cell, ci) => h('td', { key: ci }, cell))))))))
+          continue
+        }
+        const start = i
+        const buf = []
+        while (i < lines.length && lines[i].trim() !== ''
+          && !/^(#{1,6}\s|```|>)/.test(lines[i].trim())
+          && !listRe.test(lines[i])
+          && !/^\s*\|.*\|\s*$/.test(lines[i])
+          && !/^(-{3,}|\*{3,}|_{3,})\s*$/.test(lines[i].trim())) {
+          buf.push(lines[i])
+          i++
+        }
+        if (buf.length === 0) { buf.push(lines[i]); i++ }
+        blocks.push(h('p', { key: 'p' + start }, buf.join('\n')))
+      }
+      return h('div', { className: 'ivw-md' }, blocks)
+    }
+
+    // ---- building blocks ----
+    function Icon() {
+      return h('svg', { viewBox: '0 0 36 36', width: 18, height: 18, 'aria-hidden': true, className: 'ivw-icon' },
+        h('path', { fill: 'currentColor', d: 'M9 5h18a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5h-8.5L12 32v-6H9a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5zm3 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z' }))
+    }
+    function Button({ children, onClick, disabled, tone, armed, small }) {
+      const className = ['ivw-btn', tone === 'primary' ? 'ivw-btn-primary' : '', tone === 'danger' ? 'ivw-btn-danger' : '', armed ? 'is-armed' : '', small ? 'ivw-btn-small' : ''].filter(Boolean).join(' ')
+      return h('button', { type: 'button', className, onClick, disabled }, children)
+    }
+    function ConfirmButton({ label: idleLabel, confirmLabel, onConfirm, disabled, tone, small }) {
+      const [armed, setArmed] = useState(false)
+      useEffect(() => {
+        if (!armed) return undefined
+        const timer = setTimeout(() => setArmed(false), 3000)
+        return () => clearTimeout(timer)
+      }, [armed])
+      return h(Button, {
+        tone, disabled, armed, small,
+        onClick: () => {
+          if (!armed) { setArmed(true); return }
+          setArmed(false)
+          onConfirm()
+        },
+      }, armed ? confirmLabel : idleLabel)
+    }
+    function Field({ label: fieldLabel, value, onChange, placeholder, type, min, max }) {
+      return h('label', { className: 'ivw-field' },
+        h('span', { className: 'ivw-field-label' }, fieldLabel),
+        h('input', { className: 'ivw-input', type: type ?? 'text', value, placeholder, min, max, onChange: event => onChange(event.target.value) }))
+    }
+    function TextArea({ label: fieldLabel, value, onChange, placeholder }) {
+      return h('label', { className: 'ivw-field' },
+        h('span', { className: 'ivw-field-label' }, fieldLabel),
+        h('textarea', { className: 'ivw-textarea', value, placeholder, onChange: event => onChange(event.target.value) }))
+    }
+    function Select({ label: fieldLabel, value, onChange, options }) {
+      return h('label', { className: 'ivw-field' },
+        h('span', { className: 'ivw-field-label' }, fieldLabel),
+        h('select', { className: 'ivw-select', value, onChange: event => onChange(event.target.value) },
+          options.map(option => h('option', { key: option.value, value: option.value }, option.label))))
+    }
+    function Check({ label: text, checked, onChange }) {
+      return h('label', { className: 'ivw-check' },
+        h('input', { type: 'checkbox', checked, onChange: event => onChange(event.target.checked) }),
+        h('span', null, text))
+    }
+    function Segmented({ value, onChange, options }) {
+      return h('div', { className: 'ivw-segmented', role: 'group' },
+        options.map(option => h('button', {
+          key: option.value,
+          type: 'button',
+          className: 'ivw-seg' + (option.value === value ? ' is-active' : ''),
+          'aria-pressed': option.value === value,
+          onClick: () => onChange(option.value),
+        }, option.label)))
+    }
+    function Badge({ tone, children }) {
+      return h('span', { className: 'ivw-badge' + (tone ?? '') }, children)
+    }
+    function StatusBadge({ status }) {
+      return h(Badge, { tone: statusTone(status) }, t('status.' + status))
+    }
+    function Progress({ percent }) {
+      return h('div', { className: 'ivw-progress' }, h('div', { className: 'ivw-progress-bar', style: { width: Math.max(0, Math.min(100, percent || 0)) + '%' } }))
+    }
+    function Empty({ children }) {
+      return h('div', { className: 'ivw-empty' }, children)
+    }
+    function CardButton({ onClick, children }) {
+      return h('button', { type: 'button', className: 'ivw-card-btn', onClick }, children)
+    }
+
+    function DocView({ id, doc, onSeek }) {
+      const [state, setState] = useState({ text: '', offset: 0, total: 0, truncated: false, loading: true, error: null })
+      const ticket = useRef(0)
+      const load = useCallback(async (offset, append) => {
+        const mine = ++ticket.current
+        setState(prev => ({ ...prev, loading: true, error: null }))
+        try {
+          const result = await call('document.get', { id, doc, offset, limit: 60000 })
+          if (mine !== ticket.current) return
+          setState(prev => ({
+            text: append ? prev.text + result.text : result.text,
+            offset: (result.offset ?? 0) + result.text.length,
+            total: result.total ?? 0,
+            truncated: result.truncated === true,
+            loading: false,
+            error: null,
+          }))
+        } catch (error) {
+          if (mine !== ticket.current) return
+          setState(prev => ({ ...prev, loading: false, error: messageOf(error) }))
+        }
+      }, [id, doc])
+      useEffect(() => {
+        setState({ text: '', offset: 0, total: 0, truncated: false, loading: true, error: null })
+        void load(0, false)
+      }, [id, doc, load])
+      if (state.loading && state.text === '') return h('div', { className: 'ivw-empty' }, t('state.loading'))
+      if (state.error && state.text === '') return h('div', { className: 'ivw-notice is-error', role: 'alert' }, h('span', { className: 'ivw-notice-text' }, state.error))
+      return h('div', { className: 'ivw-doc' },
+        state.text.trim() === '' ? h('div', { className: 'ivw-hint' }, t('state.empty')) : h(Markdown, { text: state.text, onSeek }),
+        state.truncated ? h('div', { className: 'ivw-actions', style: { marginTop: 10 } },
+          h(Button, { onClick: () => { void load(state.offset, true) }, disabled: state.loading }, state.loading ? t('state.loading') : t('action.loadMore')),
+          h('span', { className: 'ivw-hint' }, t('markdown.more', { loaded: state.offset, total: state.total }))) : null)
+    }
+
+    function DocPanel({ id, docs, doc, setDoc, noDocHint, onSeek }) {
+      const available = docs.filter(key => key !== undefined)
+      if (available.length === 0) return h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, noDocHint ?? t('state.noDoc')))
+      const active = available.includes(doc) ? doc : available[0]
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-doc-tabs' },
+          available.map(key => h('button', {
+            key, type: 'button',
+            className: 'ivw-doc-tab' + (key === active ? ' is-active' : ''),
+            onClick: () => setDoc(key),
+          }, t('doc.' + key)))),
+        h(DocView, { id, doc: active, onSeek }))
+    }
+
+    function TabBar({ tab, counts, onSelect }) {
+      return h('div', { className: 'ivw-tabs', role: 'tablist' },
+        TABS.map(name => h('button', {
+          key: name, type: 'button', role: 'tab', 'aria-selected': name === tab,
+          className: 'ivw-tab' + (name === tab ? ' is-active' : ''),
+          onClick: () => onSelect(name),
+        }, t('tab.' + name), counts[name] ? h('small', { className: 'ivw-tab-count' }, String(counts[name])) : null)))
+    }
+
+    // ---- overview ----
+    function OverviewTab({ overview, openTab, openDetail, send, sessionId, refresh }) {
+      if (overview === null) return h(Empty, null, t('state.loading'))
+      const counts = overview.counts
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-counts' },
+          [['resume', 'overview.countResume'], ['jd', 'overview.countJd'], ['interview', 'overview.countInterview'], ['prep', 'overview.countPrep'],
+            ['weakness', 'overview.countWeakness'], ['mastered', 'overview.countMastered'], ['question', 'overview.countQuestion'], ['mock', 'overview.countMock']]
+            .map(([key, label]) => h('div', { key, className: 'ivw-count' }, h('b', null, String(counts[key] ?? 0)), h('span', null, t(label))))),
+
+        h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-card-top' }, h('div', { className: 'ivw-card-title' }, t('overview.currentResume')), h('span', { className: 'ivw-spacer' }),
+            h(Button, { small: true, onClick: () => openTab('resume') }, t('overview.goto'))),
+          overview.defaultResume
+            ? h('div', null,
+              h('div', null, overview.defaultResume.title),
+              overview.defaultResume.profile && (overview.defaultResume.profile.years || (overview.defaultResume.profile.stack ?? []).length > 0)
+                ? h('div', { className: 'ivw-tags', style: { marginTop: 6 } },
+                  overview.defaultResume.profile.years ? h('span', { className: 'ivw-tag' }, overview.defaultResume.profile.years) : null,
+                  (overview.defaultResume.profile.stack ?? []).slice(0, 8).map(tag => h('span', { key: tag, className: 'ivw-tag' }, tag)))
+                : h('div', { className: 'ivw-hint' }, t('status.' + overview.defaultResume.status)))
+            : h('div', { className: 'ivw-hint' }, t('overview.noResume'))),
+
+        h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-card-top' }, h('div', { className: 'ivw-card-title' }, t('overview.activePreps')), h('span', { className: 'ivw-spacer' }),
+            h(Button, { small: true, onClick: () => openTab('prep') }, t('overview.goto'))),
+          overview.activePreps.length === 0 ? h('div', { className: 'ivw-hint' }, t('overview.noActive'))
+            : overview.activePreps.map(prep => {
+              const info = countdownInfo(prep.interviewAt)
+              const stats = prep.planStats ?? { total: 0, done: 0, percent: 0 }
+              return h('button', { key: prep.id, type: 'button', className: 'ivw-row', onClick: () => openDetail(prep.id) },
+                h('div', { className: 'ivw-row-main' },
+                  h('div', { className: 'ivw-row-title' }, prep.title),
+                  h('div', { className: 'ivw-row-sub' }, [prep.company, prep.role, countdownText(info)].filter(Boolean).join(' · '))),
+                h('div', { style: { width: 90 } }, h(Progress, { percent: stats.percent })),
+                h(Badge, { tone: info && info.days <= 1 ? ' is-warn' : ' is-busy' }, `${stats.done}/${stats.total}`))
+            })),
+
+        h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-card-top' }, h('div', { className: 'ivw-card-title' }, t('overview.recentMocks')), h('span', { className: 'ivw-spacer' }),
+            h(Button, { small: true, onClick: () => openTab('mock') }, t('overview.goto'))),
+          overview.recentMocks.length === 0 ? h('div', { className: 'ivw-hint' }, t('overview.noMocks'))
+            : overview.recentMocks.map(mock => h('button', { key: mock.id, type: 'button', className: 'ivw-row', onClick: () => openDetail(mock.id) },
+              h('div', { className: 'ivw-row-main' },
+                h('div', { className: 'ivw-row-title' }, mock.title),
+                h('div', { className: 'ivw-row-sub' }, [formatDateTime(mock.finishedAt), (mock.techScope ?? []).slice(0, 4).join(' / ')].filter(Boolean).join(' · '))),
+              h(Badge, { tone: ' is-ok' }, `${t('score.total')} ${mock.scores?.total ?? '-'}`)))),
+
+        h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-card-top' }, h('div', { className: 'ivw-card-title' }, t('overview.topWeaknesses')), h('span', { className: 'ivw-spacer' }),
+            h(Button, { small: true, onClick: () => openTab('weakness') }, t('overview.goto'))),
+          overview.topWeaknesses.length === 0 ? h('div', { className: 'ivw-hint' }, t('overview.noWeaknesses'))
+            : overview.topWeaknesses.map(item => h('button', {
+              key: item.id, type: 'button', className: 'ivw-row',
+              onClick: () => { if (!sessionId) return; void send(`/weakness-drill ${item.id}`) },
+            },
+            h('div', { className: 'ivw-row-main' },
+              h('div', { className: 'ivw-row-title' }, item.topic),
+              h('div', { className: 'ivw-row-sub' }, [severityLabel(item.severity), t('weakness.' + item.status), (item.tags ?? []).join(' / ')].filter(Boolean).join(' · '))),
+            h(Badge, { tone: item.severity === 'high' ? ' is-error' : '' }, severityLabel(item.severity))))),
+
+        overview.recentInterviews.length > 0 ? h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-card-top' }, h('div', { className: 'ivw-card-title' }, t('overview.recentInterviews'))),
+          overview.recentInterviews.map(item => h('button', { key: item.id, type: 'button', className: 'ivw-row', onClick: () => openDetail(item.id) },
+            h('div', { className: 'ivw-row-main' },
+              h('div', { className: 'ivw-row-title' }, item.title),
+              h('div', { className: 'ivw-row-sub' }, [item.company, item.round, formatDate(item.createdAt)].filter(Boolean).join(' · '))),
+            h(StatusBadge, { status: item.status })))) : null,
+
+        overview.draftMocks > 0 && sessionId ? h('div', { className: 'ivw-notice' }, h('span', { className: 'ivw-notice-text' }, t('mock.draftNotice'))) : null)
+    }
+
+    // ---- resume ----
+    function ResumeTab({ items, sessionId, send, refresh, notify, openDetail, busy, run }) {
+      const [showForm, setShowForm] = useState(false)
+      const [values, setValues] = useState({ path: '', title: '', auto: true })
+      const setField = (key, value) => setValues(prev => ({ ...prev, [key]: value }))
+      const submit = () => run(async () => {
+        try {
+          const result = await call('resume.import', { path: values.path, title: values.title })
+          await refresh()
+          if (result.duplicate) { notify({ tone: 'warn', text: t('notice.resumeDuplicate') }); return }
+          if (values.auto && sessionId && result.item.status !== 'ready') {
+            await send(`/resume-organize ${result.item.id}`)
+            return
+          }
+          notify({ tone: result.warning ? 'warn' : 'success', text: result.warning || t('notice.resumeImported') })
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      })
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-tab-actions' },
+          h(Button, { tone: 'primary', onClick: () => setShowForm(open => !open) }, showForm ? t('action.collapse') : t('resume.import')),
+          h('span', { className: 'ivw-hint' }, t('resume.hint'))),
+        showForm ? h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-grid' },
+            h(Field, { label: t('entry.resumePath'), value: values.path, onChange: v => setField('path', v), placeholder: '/Users/me/resume.pdf' }),
+            h(Field, { label: t('label.title'), value: values.title, onChange: v => setField('title', v) })),
+          h('div', { className: 'ivw-actions' },
+            h(Check, { label: t('label.auto'), checked: values.auto, onChange: v => setField('auto', v) }),
+            h('span', { className: 'ivw-spacer' }),
+            h(Button, { tone: 'primary', disabled: busy || values.path.trim() === '', onClick: submit }, busy ? t('action.importing') : t('action.import'))),
+          values.auto && !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null) : null,
+        items.length === 0 ? h(Empty, null, t('resume.empty'))
+          : h('div', { className: 'ivw-cards' }, items.map(item => h(CardButton, { key: item.id, onClick: () => openDetail(item.id) },
+            h('div', { className: 'ivw-card-top' },
+              h('span', { className: 'ivw-eyebrow' }, t('kind.resume')),
+              item.isDefault ? h(Badge, { tone: ' is-ok' }, t('badge.default')) : null,
+              h(StatusBadge, { status: item.status })),
+            h('div', { className: 'ivw-card-title' }, item.title || item.id),
+            h('div', { className: 'ivw-card-sub' }, [item.profile?.years, formatDate(item.createdAt)].filter(Boolean).join(' · ')),
+            (item.profile?.stack ?? []).length > 0 ? h('div', { className: 'ivw-tags' }, item.profile.stack.slice(0, 6).map(tag => h('span', { key: tag, className: 'ivw-tag' }, tag))) : null))))
+    }
+
+    function ResumeDetail({ item, sessionId, send, refresh, notify, busy, run, openDetail }) {
+      const [doc, setDoc] = useState(item.docs?.resume ? 'resume' : 'text')
+      const docs = DOC_KEYS.resume.filter(key => item.docs?.[key])
+      const profile = item.profile
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-detail-head' },
+          h('div', { className: 'ivw-card-top' }, h('div', { className: 'ivw-detail-title' }, item.title || item.id), item.isDefault ? h(Badge, { tone: ' is-ok' }, t('badge.default')) : null, h(StatusBadge, { status: item.status })),
+          h('div', { className: 'ivw-meta' },
+            item.source?.filename ? h('span', null, t('detail.source', { name: item.source.filename })) : null,
+            h('span', null, t('detail.meta', { date: formatDateTime(item.createdAt) })))),
+        profile ? h('div', { className: 'ivw-card' },
+          profile.years || profile.stack?.length ? h('div', { className: 'ivw-tags' },
+            profile.years ? h('span', { className: 'ivw-tag' }, profile.years) : null,
+            (profile.stack ?? []).map(tag => h('span', { key: tag, className: 'ivw-tag' }, tag))) : null,
+          (profile.highlights ?? []).length > 0 ? h('ul', { style: { margin: 0, paddingLeft: 18 } }, profile.highlights.map((line, index) => h('li', { key: index }, line))) : null) : null,
+        h('div', { className: 'ivw-tab-actions' },
+          h(Button, { tone: 'primary', disabled: busy || !sessionId, onClick: () => { void run(() => send(`/resume-organize ${item.id}`)) } }, item.docs?.resume ? t('action.regenerate') : t('action.organize')),
+          item.isDefault ? null : h(Button, { disabled: busy, onClick: () => { void run(async () => { try { await call('resume.setDefault', { id: item.id }); notify({ tone: 'success', text: t('notice.planUpdated') }); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } }, t('action.setDefault')),
+          h('span', { className: 'ivw-spacer' }),
+          h(ConfirmButton, { tone: 'danger', label: t('action.delete'), confirmLabel: t('action.confirmDelete'), disabled: busy, onConfirm: () => { void run(async () => { try { await call('resume.remove', { id: item.id }); notify({ tone: 'success', text: t('notice.deleted') }); openDetail(null); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } })),
+        !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null,
+        docs.length > 0 ? h(DocPanel, { id: item.id, docs, doc, setDoc }) : h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('state.noDoc'))))
+    }
+
+    // ---- JD ----
+    function JdTab({ items, sessionId, send, refresh, notify, openDetail, busy, run }) {
+      const [showForm, setShowForm] = useState(false)
+      const [mode, setMode] = useState('text')
+      const [values, setValues] = useState({ text: '', path: '', company: '', role: '', title: '', auto: true })
+      const setField = (key, value) => setValues(prev => ({ ...prev, [key]: value }))
+      const ready = mode === 'text' ? values.text.trim() !== '' : values.path.trim() !== ''
+      const submit = () => run(async () => {
+        try {
+          const payload = mode === 'text'
+            ? { text: values.text, company: values.company, role: values.role, title: values.title }
+            : { path: values.path, company: values.company, role: values.role, title: values.title }
+          const result = await call('jd.import', payload)
+          await refresh()
+          if (values.auto && sessionId && result.item.status !== 'analyzed') {
+            await send(`/jd-analyze ${result.item.id}`)
+            return
+          }
+          notify({ tone: result.warning ? 'warn' : 'success', text: result.warning || t('notice.jdImported') })
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      })
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-tab-actions' },
+          h(Button, { tone: 'primary', onClick: () => setShowForm(open => !open) }, showForm ? t('action.collapse') : t('jd.import')),
+          h('span', { className: 'ivw-hint' }, t('jd.hint'))),
+        showForm ? h('div', { className: 'ivw-card' },
+          h(Segmented, { value: mode, onChange: setMode, options: [{ value: 'text', label: t('label.text') }, { value: 'path', label: t('label.file') }] }),
+          mode === 'text'
+            ? h(TextArea, { label: t('label.jdText'), value: values.text, onChange: v => setField('text', v) })
+            : h(Field, { label: t('entry.jdPath'), value: values.path, onChange: v => setField('path', v) }),
+          h('div', { className: 'ivw-grid-3' },
+            h(Field, { label: t('label.company'), value: values.company, onChange: v => setField('company', v) }),
+            h(Field, { label: t('label.role'), value: values.role, onChange: v => setField('role', v) }),
+            h(Field, { label: t('label.title'), value: values.title, onChange: v => setField('title', v) })),
+          h('div', { className: 'ivw-actions' },
+            h(Check, { label: t('label.autoAnalyze'), checked: values.auto, onChange: v => setField('auto', v) }),
+            h('span', { className: 'ivw-spacer' }),
+            h(Button, { tone: 'primary', disabled: busy || !ready, onClick: submit }, busy ? t('action.importing') : t('action.import'))),
+          values.auto && !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null) : null,
+        items.length === 0 ? h(Empty, null, t('jd.empty'))
+          : h('div', { className: 'ivw-cards' }, items.map(item => h(CardButton, { key: item.id, onClick: () => openDetail(item.id) },
+            h('div', { className: 'ivw-card-top' },
+              h('span', { className: 'ivw-eyebrow' }, [item.company, item.role].filter(Boolean).join(' · ') || t('kind.jd')),
+              h(StatusBadge, { status: item.status })),
+            h('div', { className: 'ivw-card-title' }, item.title || item.id),
+            item.summary?.keywords?.length ? h('div', { className: 'ivw-tags' }, item.summary.keywords.slice(0, 5).map(tag => h('span', { key: tag, className: 'ivw-tag' }, tag))) : null,
+            h('div', { className: 'ivw-card-sub' }, formatDate(item.createdAt))))))
+    }
+
+    function JdDetail({ item, sessionId, send, refresh, notify, busy, run, openDetail }) {
+      const [doc, setDoc] = useState(item.docs?.analysis ? 'analysis' : 'text')
+      const docs = DOC_KEYS.jd.filter(key => item.docs?.[key])
+      const summary = item.summary
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-detail-head' },
+          h('div', { className: 'ivw-card-top' }, h('div', { className: 'ivw-detail-title' }, item.title || item.id), h(StatusBadge, { status: item.status })),
+          h('div', { className: 'ivw-meta' },
+            item.source?.filename ? h('span', null, t('detail.source', { name: item.source.filename })) : null,
+            h('span', null, t('detail.meta', { date: formatDateTime(item.createdAt) })))),
+        summary ? h('div', { className: 'ivw-card' },
+          summary.level ? h('div', null, h('strong', null, t('jd.level') + '：'), summary.level) : null,
+          summary.keywords?.length ? h('div', { className: 'ivw-tags' }, summary.keywords.map(tag => h('span', { key: tag, className: 'ivw-tag' }, tag))) : null,
+          summary.focus?.length ? h('div', { className: 'ivw-hint' }, `${t('jd.focus')}：${summary.focus.join('、')}`) : null,
+          summary.rounds?.length ? h('div', { className: 'ivw-hint' }, `${t('jd.rounds')}：${summary.rounds.join('、')}`) : null) : null,
+        h('div', { className: 'ivw-tab-actions' },
+          h(Button, { disabled: busy || !sessionId, onClick: () => { void run(() => send(`/jd-analyze ${item.id}`)) } }, item.docs?.analysis ? t('action.reanalyze') : t('action.analyze')),
+          h(Button, { tone: 'primary', disabled: busy || !sessionId, onClick: () => { void run(() => send(`/interview-prep ${item.id}`)) } }, t('action.makeOutline')),
+          h(Button, { disabled: busy || !sessionId, onClick: () => { void run(() => send(`/mock-interview ${item.id}`)) } }, t('action.targetMock')),
+          h('span', { className: 'ivw-spacer' }),
+          h(ConfirmButton, { tone: 'danger', label: t('action.delete'), confirmLabel: t('action.confirmDelete'), disabled: busy, onConfirm: () => { void run(async () => { try { await call('jd.remove', { id: item.id }); notify({ tone: 'success', text: t('notice.deleted') }); openDetail(null); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } })),
+        !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null,
+        docs.length > 0 ? h(DocPanel, { id: item.id, docs, doc, setDoc }) : h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('state.noDoc'))))
+    }
+
+    // ---- interviews ----
+    function jobView(job) {
+      if (job.phase === 'failed') return job.error || t('job.failed')
+      if (job.phase === 'done') return t('job.done')
+      if (job.phase === 'cancelled') return t('job.cancelled')
+      if (job.phase === 'transcribing') return t('job.progress', { done: job.done, total: job.total })
+      return t('job.' + job.phase)
+    }
+
+    function JobsPanel({ jobs, notify, refresh }) {
+      const [busy, run] = useBusy()
+      if (!jobs || jobs.length === 0) return null
+      const shown = jobs.slice(0, 4)
+      return h('div', { className: 'ivw-card' },
+        h('div', { className: 'ivw-card-title' }, t('interview.jobs')),
+        shown.map(job => h('div', { key: job.id, className: 'ivw-job' },
+          h('div', { className: 'ivw-job-head' },
+            h(Badge, { tone: job.phase === 'failed' ? ' is-error' : job.phase === 'done' ? ' is-ok' : ' is-busy' }, t('job.' + job.phase)),
+            h('span', { className: 'ivw-job-title' }, jobView(job)),
+            job.active ? h(Button, {
+              small: true, disabled: busy,
+              onClick: () => { void run(async () => { try { const r = await call('transcribe.cancel', { jobId: job.id }); notify({ tone: r.cancelled ? 'success' : 'warn', text: r.cancelled ? t('notice.jobCancelled') : t('job.cancelled') }); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) },
+            }, t('job.cancel')) : null),
+          job.percent !== null && job.percent !== undefined ? h(Progress, { percent: job.percent }) : null)))
+    }
+
+    function InterviewTab({ items, jobs, sessionId, send, refresh, notify, openDetail, busy, run }) {
+      const [form, setForm] = useState(null)
+      const [audio, setAudio] = useState({ path: '', company: '', role: '', round: '', interviewDate: '', language: 'auto', auto: true })
+      const [notes, setNotes] = useState({ mode: 'text', text: '', path: '', company: '', role: '', round: '', interviewDate: '', title: '', auto: true })
+      const setAudioField = (key, value) => setAudio(prev => ({ ...prev, [key]: value }))
+      const setNotesField = (key, value) => setNotes(prev => ({ ...prev, [key]: value }))
+      const submitAudio = () => run(async () => {
+        try {
+          const imported = await call('interview.importAudio', audio)
+          const id = imported.item.id
+          if (imported.duplicate && imported.item.docs?.raw) {
+            notify({ tone: 'warn', text: t('notice.audioDuplicate') })
+            await refresh()
+            return
+          }
+          if (audio.auto) AUTO_QUEUE.add(id)
+          await call('transcribe.start', { id })
+          await refresh()
+          notify({ tone: 'success', text: t('notice.transcribeStarted') })
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      })
+      const submitNotes = () => run(async () => {
+        try {
+          const payload = notes.mode === 'text'
+            ? { text: notes.text, company: notes.company, role: notes.role, round: notes.round, interviewDate: notes.interviewDate, title: notes.title }
+            : { path: notes.path, company: notes.company, role: notes.role, round: notes.round, interviewDate: notes.interviewDate, title: notes.title }
+          const result = await call('interview.importNotes', payload)
+          await refresh()
+          if (notes.auto && sessionId) { await send(`/interview-organize ${result.item.id}`); return }
+          notify({ tone: result.warning ? 'warn' : 'success', text: result.warning || t('notice.notesImported') })
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      })
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-tab-actions' },
+          h(Button, { tone: form === 'audio' ? 'primary' : undefined, onClick: () => setForm(form === 'audio' ? null : 'audio') }, t('interview.importAudio')),
+          h(Button, { tone: form === 'notes' ? 'primary' : undefined, onClick: () => setForm(form === 'notes' ? null : 'notes') }, t('interview.importNotes')),
+          h('span', { className: 'ivw-hint' }, t('interview.audioHint'))),
+        form === 'audio' ? h('div', { className: 'ivw-card' },
+          h(Field, { label: t('entry.audioPath'), value: audio.path, onChange: v => setAudioField('path', v), placeholder: '/Users/me/recording.m4a' }),
+          h('div', { className: 'ivw-grid-3' },
+            h(Field, { label: t('label.company'), value: audio.company, onChange: v => setAudioField('company', v) }),
+            h(Field, { label: t('label.role'), value: audio.role, onChange: v => setAudioField('role', v) }),
+            h(Field, { label: t('label.round'), value: audio.round, onChange: v => setAudioField('round', v) })),
+          h('div', { className: 'ivw-grid-3' },
+            h(Field, { label: t('label.date'), value: audio.interviewDate, onChange: v => setAudioField('interviewDate', v), placeholder: '2026-12-21' }),
+            h(Select, { label: t('label.language'), value: audio.language, onChange: v => setAudioField('language', v), options: ['auto', 'zh', 'en', 'yue', 'ja', 'ko'].map(v => ({ value: v, label: v })) }),
+            h(Check, { label: t('label.autoOrganize'), checked: audio.auto, onChange: v => setAudioField('auto', v) })),
+          h('div', { className: 'ivw-actions' },
+            h('span', { className: 'ivw-hint' }, t('interview.audioHint')),
+            h('span', { className: 'ivw-spacer' }),
+            h(Button, { tone: 'primary', disabled: busy || audio.path.trim() === '', onClick: submitAudio }, busy ? t('action.importing') : t('action.startTranscribe')))) : null,
+        form === 'notes' ? h('div', { className: 'ivw-card' },
+          h(Segmented, { value: notes.mode, onChange: v => setNotesField('mode', v), options: [{ value: 'text', label: t('label.text') }, { value: 'path', label: t('label.file') }] }),
+          notes.mode === 'text'
+            ? h(TextArea, { label: t('label.notesText'), value: notes.text, onChange: v => setNotesField('text', v) })
+            : h(Field, { label: t('entry.notesPath'), value: notes.path, onChange: v => setNotesField('path', v) }),
+          h('div', { className: 'ivw-grid-3' },
+            h(Field, { label: t('label.company'), value: notes.company, onChange: v => setNotesField('company', v) }),
+            h(Field, { label: t('label.role'), value: notes.role, onChange: v => setNotesField('role', v) }),
+            h(Field, { label: t('label.round'), value: notes.round, onChange: v => setNotesField('round', v) })),
+          h('div', { className: 'ivw-grid-3' },
+            h(Field, { label: t('label.date'), value: notes.interviewDate, onChange: v => setNotesField('interviewDate', v), placeholder: '2026-12-21' }),
+            h(Field, { label: t('label.title'), value: notes.title, onChange: v => setNotesField('title', v) }),
+            h(Check, { label: t('label.auto'), checked: notes.auto, onChange: v => setNotesField('auto', v) })),
+          h('div', { className: 'ivw-actions' },
+            h('span', { className: 'ivw-hint' }, t('interview.notesHint')),
+            h('span', { className: 'ivw-spacer' }),
+            h(Button, { tone: 'primary', disabled: busy || (notes.mode === 'text' ? notes.text.trim() === '' : notes.path.trim() === ''), onClick: submitNotes }, busy ? t('action.importing') : t('action.import'))),
+          notes.auto && !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null) : null,
+        h(JobsPanel, { jobs, notify, refresh }),
+        items.length === 0 ? h(Empty, null, t('interview.empty'))
+          : h('div', { className: 'ivw-cards' }, items.map(item => h(CardButton, { key: item.id, onClick: () => openDetail(item.id) },
+            h('div', { className: 'ivw-card-top' },
+              h('span', { className: 'ivw-eyebrow' }, [item.company, item.role].filter(Boolean).join(' · ') || (item.inputType === 'audio' ? '音频' : '笔记')),
+              item.jobActive ? h(Badge, { tone: ' is-busy' }, t('status.transcribing')) : h(StatusBadge, { status: item.status })),
+            h('div', { className: 'ivw-card-title' }, item.title || item.id),
+            h('div', { className: 'ivw-card-sub' }, [item.round, item.interviewDate, formatDate(item.createdAt)].filter(Boolean).join(' · ')),
+            h('div', { className: 'ivw-tags' }, DOC_KEYS.interview.filter(key => item.docs?.[key]).map(key => h('span', { key, className: 'ivw-tag' }, t('doc.' + key))))))))
+    }
+
+    function InterviewDetail({ item, sessionId, send, refresh, notify, busy, run, openDetail }) {
+      const audioRef = useRef(null)
+      const [audioError, setAudioError] = useState(false)
+      const order = item.inputType === 'audio' ? ['transcript', 'analysis', 'raw'] : ['analysis', 'notes', 'transcript']
+      const docs = order.filter(key => item.docs?.[key])
+      const [doc, setDoc] = useState(() => (item.inputType === 'audio' ? (item.docs?.transcript ? 'transcript' : item.docs?.analysis ? 'analysis' : 'raw') : (item.docs?.analysis ? 'analysis' : item.docs?.notes ? 'notes' : 'transcript')))
+      const seek = item.inputType === 'audio'
+        ? seconds => {
+          const element = audioRef.current
+          if (!element) return
+          try { element.currentTime = seconds; void element.play() } catch { /* ignore */ }
+        }
+        : undefined
+      const canOrganize = item.inputType === 'audio' ? Boolean(item.docs?.raw) : Boolean(item.docs?.notes)
+      const retranscribe = () => run(async () => {
+        try {
+          await call('transcribe.start', { id: item.id })
+          notify({ tone: 'success', text: t('notice.transcribeStarted') })
+          await refresh()
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      })
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-detail-head' },
+          h('div', { className: 'ivw-card-top' },
+            h('div', { className: 'ivw-detail-title' }, item.title || item.id),
+            h(StatusBadge, { status: item.status })),
+          h('div', { className: 'ivw-meta' },
+            item.company ? h('span', null, item.company) : null,
+            item.role ? h('span', null, item.role) : null,
+            item.round ? h('span', null, item.round) : null,
+            item.interviewDate ? h('span', null, item.interviewDate) : null,
+            h('span', null, t('detail.meta', { date: formatDateTime(item.createdAt) })),
+            item.source?.filename ? h('span', null, t('detail.source', { name: item.source.filename })) : null)),
+        item.inputType === 'audio' ? h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-card-title' }, t('audio.title')),
+          h('audio', {
+            ref: audioRef, className: 'ivw-audio', controls: true, preload: 'metadata', src: '/interview-workbench/media/' + item.id,
+            onError: () => setAudioError(true),
+          }),
+          audioError ? h('div', { className: 'ivw-hint' }, t('audio.error')) : h('div', { className: 'ivw-hint' }, t('audio.hint'))) : null,
+        h('div', { className: 'ivw-tab-actions' },
+          canOrganize ? h(Button, { tone: 'primary', disabled: busy || !sessionId, onClick: () => { void run(() => send(`/interview-organize ${item.id}`)) } }, item.docs?.analysis ? t('action.regenerate') : item.inputType === 'audio' ? t('action.makeTranscript') : t('action.makeAnalysis')) : null,
+          item.inputType === 'audio' ? h(Button, { disabled: busy, onClick: retranscribe }, t('action.retranscribe')) : null,
+          h('span', { className: 'ivw-spacer' }),
+          h(ConfirmButton, { tone: 'danger', label: t('action.delete'), confirmLabel: t('action.confirmDelete'), disabled: busy, onConfirm: () => { void run(async () => { try { await call('interview.remove', { id: item.id }); notify({ tone: 'success', text: t('notice.deleted') }); openDetail(null); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } })),
+        !sessionId && canOrganize ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null,
+        item.inputType === 'audio' && !item.docs?.raw ? h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('state.noDoc'))) : null,
+        docs.length > 0 ? h(DocPanel, { id: item.id, docs, doc, setDoc, onSeek: seek }) : null)
+    }
+
+    // ---- mocks ----
+    function ScoreBars({ scores }) {
+      if (!scores) return null
+      const rows = [['intro', scores.intro], ['tech', scores.tech], ['project', scores.project], ['design', scores.design]]
+      return h('div', { className: 'ivw-card' },
+        rows.map(([key, value]) => h('div', { key, className: 'ivw-score-row' },
+          h('span', { className: 'ivw-score-label' }, t('score.' + key)),
+          h('div', { className: 'ivw-score-bar' }, h('div', { style: { width: Math.max(0, Math.min(100, (Number(value) || 0) * 10)) + '%' } })),
+          h('span', { className: 'ivw-score-num' }, value === null || value === undefined ? '-' : String(value)))),
+        h('div', { className: 'ivw-score-row', style: { marginTop: 4, fontWeight: 600 } },
+          h('span', { className: 'ivw-score-label' }, t('score.total')),
+          h('div', { className: 'ivw-score-bar' }, h('div', { style: { width: Math.max(0, Math.min(100, (Number(scores.total) || 0) * 10)) + '%' } })),
+          h('span', { className: 'ivw-score-num' }, scores.total === null || scores.total === undefined ? '-' : String(scores.total))))
+    }
+
+    function MockTab({ items, resumes, jds, sessionId, send, refresh, notify, openDetail, busy, run }) {
+      const [showForm, setShowForm] = useState(false)
+      const currentResume = resumes.find(item => item.isDefault) ?? resumes[0]
+      const [values, setValues] = useState({ company: '', role: '', resumeId: currentResume?.id ?? '', jdId: '', style: 'standard', focus: '' })
+      const setField = (key, value) => setValues(prev => ({ ...prev, [key]: value }))
+      useEffect(() => {
+        if (values.resumeId === '' && currentResume) setValues(prev => ({ ...prev, resumeId: currentResume.id }))
+      }, [currentResume, values.resumeId])
+      const drafts = items.filter(item => item.status === 'draft')
+      const completed = items.filter(item => item.status === 'completed')
+      const submit = () => run(async () => {
+        try {
+          const mock = await call('mock.create', {
+            company: values.company, role: values.role, resumeId: values.resumeId || undefined,
+            jdId: values.jdId || undefined, style: values.style, focus: values.focus,
+          })
+          await send(`/mock-interview ${mock.id}`)
+          await refresh()
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      })
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-tab-actions' },
+          h(Button, { tone: 'primary', onClick: () => setShowForm(open => !open) }, showForm ? t('action.collapse') : t('mock.create')),
+          h('span', { className: 'ivw-hint' }, t('mock.retention'))),
+        !currentResume ? h('div', { className: 'ivw-hint' }, t('mock.needResume')) : null,
+        showForm ? h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-grid' },
+            h(Field, { label: t('label.company'), value: values.company, onChange: v => setField('company', v) }),
+            h(Field, { label: t('label.role'), value: values.role, onChange: v => setField('role', v) })),
+          h('div', { className: 'ivw-grid' },
+            h(Select, { label: t('label.resume'), value: values.resumeId, onChange: v => setField('resumeId', v), options: [{ value: '', label: '—' }, ...resumes.map(item => ({ value: item.id, label: item.title + (item.isDefault ? '（当前）' : '') }))] }),
+            h(Select, { label: t('label.jdTarget'), value: values.jdId, onChange: v => setField('jdId', v), options: [{ value: '', label: '—' }, ...jds.map(item => ({ value: item.id, label: item.title }))] })),
+          h('div', { className: 'ivw-grid' },
+            h(Select, { label: t('label.style'), value: values.style, onChange: v => setField('style', v), options: ['standard', 'strict', 'stress'].map(v => ({ value: v, label: t('style.' + v) })) }),
+            h(Field, { label: t('label.focus'), value: values.focus, onChange: v => setField('focus', v) })),
+          h('div', { className: 'ivw-hint' }, t('mock.hint')),
+          drafts.length > 0 ? h('div', { className: 'ivw-hint' }, t('mock.draftNotice')) : null,
+          h('div', { className: 'ivw-actions' },
+            h('span', { className: 'ivw-spacer' }),
+            h(Button, { tone: 'primary', disabled: busy || !sessionId, onClick: submit }, busy ? t('action.importing') : t('action.startMock'))),
+          !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null) : null,
+        drafts.map(draft => h('div', { key: draft.id, className: 'ivw-card' },
+          h('div', { className: 'ivw-card-top' }, h('div', { className: 'ivw-card-title' }, draft.title), h(Badge, { tone: ' is-busy' }, t('status.draft'))),
+          h('div', { className: 'ivw-hint' }, t('mock.draftNotice')),
+          h('div', { className: 'ivw-actions' }, h(Button, { tone: 'primary', disabled: !sessionId, onClick: () => { void run(() => send(`/mock-interview ${draft.id}`)) } }, t('action.continueMock'))))),
+        completed.length === 0 ? (drafts.length === 0 ? h(Empty, null, t('mock.empty')) : null)
+          : h('div', { className: 'ivw-cards' }, completed.map(item => h(CardButton, { key: item.id, onClick: () => openDetail(item.id) },
+            h('div', { className: 'ivw-card-top' },
+              h('span', { className: 'ivw-eyebrow' }, item.company || t('kind.mock')),
+              h(Badge, { tone: ' is-ok' }, `${t('score.total')} ${item.scores?.total ?? '-'}`)),
+            h('div', { className: 'ivw-card-title' }, item.title),
+            h('div', { className: 'ivw-card-sub' }, [item.role, formatDateTime(item.finishedAt)].filter(Boolean).join(' · ')),
+            item.scores ? h('div', { className: 'ivw-hint' }, `自我介绍 ${item.scores.intro ?? '-'} · 技术八股 ${item.scores.tech ?? '-'} · 项目白板 ${item.scores.project ?? '-'} · 设计题 ${item.scores.design ?? '-'}`) : null,
+            (item.techScope ?? []).length > 0 ? h('div', { className: 'ivw-tags' }, item.techScope.slice(0, 6).map(tag => h('span', { key: tag, className: 'ivw-tag' }, tag))) : null))))
+    }
+
+    function MockDetail({ item, jds, preps, sessionId, send, refresh, notify, busy, run, openDetail }) {
+      const [doc, setDoc] = useState(item.docs?.evaluation ? 'evaluation' : 'record')
+      const docs = DOC_KEYS.mock.filter(key => item.docs?.[key])
+      const jd = jds.find(entry => entry.id === item.jdId)
+      const prep = preps.find(entry => entry.id === item.prepId)
+      const again = () => run(async () => {
+        try {
+          const mock = await call('mock.create', {
+            company: item.company, role: item.role, resumeId: item.resumeId || undefined,
+            jdId: item.jdId || undefined, prepId: item.prepId || undefined, style: item.style, focus: '',
+          })
+          await send(`/mock-interview ${mock.id}`)
+          await refresh()
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      })
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-detail-head' },
+          h('div', { className: 'ivw-card-top' }, h('div', { className: 'ivw-detail-title' }, item.title || item.id), h(Badge, { tone: ' is-ok' }, `${t('score.total')} ${item.scores?.total ?? '-'}`)),
+          h('div', { className: 'ivw-meta' },
+            item.company ? h('span', null, item.company) : null,
+            item.role ? h('span', null, item.role) : null,
+            h('span', null, formatDateTime(item.finishedAt)),
+            jd ? h('button', { type: 'button', className: 'ivw-link', onClick: () => openDetail(jd.id) }, `${t('prep.linkedJd')}：${jd.title}`) : null,
+            prep ? h('button', { type: 'button', className: 'ivw-link', onClick: () => openDetail(prep.id) }, `${t('tab.prep')}：${prep.title}`) : null)),
+        item.summary ? h('div', { className: 'ivw-card' }, item.summary) : null,
+        h(ScoreBars, { scores: item.scores }),
+        (item.techScope ?? []).length > 0 ? h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-hint' }, t('mock.scope')),
+          h('div', { className: 'ivw-tags' }, item.techScope.map(tag => h('span', { key: tag, className: 'ivw-tag' }, tag)))) : null,
+        h('div', { className: 'ivw-tab-actions' },
+          h(Button, { tone: 'primary', disabled: busy || !sessionId, onClick: again }, t('action.newMock')),
+          h('span', { className: 'ivw-spacer' }),
+          h(ConfirmButton, { tone: 'danger', label: t('action.delete'), confirmLabel: t('action.confirmDelete'), disabled: busy, onConfirm: () => { void run(async () => { try { await call('mock.remove', { id: item.id }); notify({ tone: 'success', text: t('notice.deleted') }); openDetail(null); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } })),
+        !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null,
+        h(DocPanel, { id: item.id, docs, doc, setDoc }))
+    }
+
+    // ---- prep ----
+    function PrepTab({ items, jds, sessionId, send, refresh, notify, openDetail, busy, run }) {
+      const [showForm, setShowForm] = useState(false)
+      const [values, setValues] = useState({ company: '', role: '', round: '', interviewAt: '', focus: '', jdId: '', title: '', auto: true })
+      const setField = (key, value) => setValues(prev => ({ ...prev, [key]: value }))
+      const onPickJd = id => {
+        const jd = jds.find(entry => entry.id === id)
+        setValues(prev => ({ ...prev, jdId: id, company: prev.company || jd?.company || '', role: prev.role || jd?.role || '' }))
+      }
+      const ready = values.company.trim() !== '' || values.role.trim() !== '' || values.jdId !== ''
+      const submit = () => run(async () => {
+        try {
+          const prep = await call('prep.create', {
+            company: values.company, role: values.role, round: values.round,
+            interviewAt: toIsoOrEmpty(values.interviewAt), focus: values.focus, jdId: values.jdId || undefined, title: values.title,
+          })
+          await refresh()
+          if (values.auto && sessionId) { await send(`/interview-prep ${prep.id}`); return }
+          notify({ tone: 'success', text: t('notice.prepCreated') })
+          openDetail(prep.id)
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      })
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-tab-actions' },
+          h(Button, { tone: 'primary', onClick: () => setShowForm(open => !open) }, showForm ? t('action.collapse') : t('prep.create')),
+          h('span', { className: 'ivw-hint' }, t('prep.hint'))),
+        showForm ? h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-grid' },
+            h(Field, { label: t('label.company'), value: values.company, onChange: v => setField('company', v) }),
+            h(Field, { label: t('label.role'), value: values.role, onChange: v => setField('role', v) })),
+          h('div', { className: 'ivw-grid' },
+            h(Field, { label: t('label.round'), value: values.round, onChange: v => setField('round', v) }),
+            h(Field, { label: t('label.interviewAt'), value: values.interviewAt, onChange: v => setField('interviewAt', v), type: 'datetime-local' })),
+          h('div', { className: 'ivw-grid' },
+            h(Select, { label: t('label.jdTarget'), value: values.jdId, onChange: onPickJd, options: [{ value: '', label: '—' }, ...jds.map(item => ({ value: item.id, label: item.title }))] }),
+            h(Field, { label: t('label.focus'), value: values.focus, onChange: v => setField('focus', v) })),
+          h(Field, { label: t('label.title'), value: values.title, onChange: v => setField('title', v) }),
+          h('div', { className: 'ivw-actions' },
+            h(Check, { label: t('label.auto'), checked: values.auto, onChange: v => setField('auto', v) }),
+            h('span', { className: 'ivw-spacer' }),
+            h(Button, { tone: 'primary', disabled: busy || !ready, onClick: submit }, busy ? t('action.importing') : t('action.import'))),
+          values.auto && !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null) : null,
+        items.length === 0 ? h(Empty, null, t('prep.empty'))
+          : h('div', { className: 'ivw-cards' }, items.map(item => {
+            const info = countdownInfo(item.interviewAt)
+            const stats = item.planStats ?? { total: 0, done: 0, percent: 0 }
+            return h(CardButton, { key: item.id, onClick: () => openDetail(item.id) },
+              h('div', { className: 'ivw-card-top' },
+                h('span', { className: 'ivw-eyebrow' }, [item.company, item.role].filter(Boolean).join(' · ') || t('kind.prep')),
+                h(StatusBadge, { status: item.status })),
+              h('div', { className: 'ivw-card-title' }, item.title || item.id),
+              h('div', { className: 'ivw-card-sub' }, [item.interviewAt ? countdownText(info) : item.round, formatDate(item.createdAt)].filter(Boolean).join(' · ')),
+              h(Progress, { percent: stats.percent }),
+              h('div', { className: 'ivw-card-sub' }, t('prep.progress', { done: stats.done, total: stats.total })))
+          })))
+    }
+
+    function PrepDetail({ item, jds, sessionId, send, refresh, notify, busy, run, openDetail }) {
+      const docs = DOC_KEYS.prep.filter(key => item.docs?.[key])
+      const [doc, setDoc] = useState(() => {
+        for (const key of DOC_KEYS.prep) if (item.docs?.[key]) return key
+        return 'outline'
+      })
+      const [plan, setPlan] = useState(null)
+      const [planBusy, runPlan] = useBusy()
+      const loadPlan = useCallback(async () => {
+        try {
+          const result = await call('prep.plan', { id: item.id })
+          setPlan(result.plan)
+        } catch { /* the plan panel simply stays hidden */ }
+      }, [item.id])
+      useEffect(() => { void loadPlan() }, [loadPlan, item.updatedAt])
+      const info = countdownInfo(item.interviewAt)
+      const stats = item.planStats ?? { total: 0, done: 0, percent: 0 }
+      const jd = jds.find(entry => entry.id === item.jdId)
+      const toggle = entryId => runPlan(async () => {
+        try {
+          const entry = (plan?.items ?? []).find(one => one.id === entryId)
+          await call('prep.toggle', { id: item.id, itemId: entryId, done: !(entry?.done === true) })
+          await loadPlan()
+          await refresh()
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      })
+      const toggleStatus = () => run(async () => {
+        try {
+          await call('prep.update', { id: item.id, status: item.status === 'done' ? 'preparing' : 'done' })
+          notify({ tone: 'success', text: t('notice.planUpdated') })
+          await refresh()
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      })
+      const groups = useMemo(() => {
+        const items = [...(plan?.items ?? [])].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (a.order ?? 0) - (b.order ?? 0))
+        const map = []
+        for (const entry of items) {
+          const key = entry.date || '—'
+          let group = map.find(one => one.key === key)
+          if (!group) { group = { key, items: [] }; map.push(group) }
+          group.items.push(entry)
+        }
+        return map
+      }, [plan])
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-detail-head' },
+          h('div', { className: 'ivw-card-top' }, h('div', { className: 'ivw-detail-title' }, item.title || item.id), h(StatusBadge, { status: item.status }), info ? h(Badge, { tone: info.days <= 1 ? ' is-warn' : ' is-busy' }, countdownText(info)) : null),
+          h('div', { className: 'ivw-meta' },
+            item.company ? h('span', null, item.company) : null,
+            item.role ? h('span', null, item.role) : null,
+            item.round ? h('span', null, item.round) : null,
+            item.interviewAt ? h('span', null, formatDateTime(item.interviewAt)) : h('span', null, t('prep.noDate')),
+            item.focus ? h('span', null, item.focus) : null,
+            jd ? h('button', { type: 'button', className: 'ivw-link', onClick: () => openDetail(jd.id) }, `${t('prep.linkedJd')}：${jd.title}`) : null)),
+        h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-card-top' }, h('span', null, t('prep.progress', { done: stats.done, total: stats.total })), h('span', { className: 'ivw-spacer' }), h('span', { className: 'ivw-hint' }, `${stats.percent}%`)),
+          h(Progress, { percent: stats.percent })),
+        h('div', { className: 'ivw-tab-actions' },
+          h(Button, { tone: 'primary', disabled: busy || !sessionId, onClick: () => { void run(() => send(`/interview-prep ${item.id}`)) } }, docs.length > 0 ? t('action.refreshOutline') : t('action.makeOutline')),
+          h(Button, { disabled: busy || !sessionId, onClick: () => { void run(() => send(`/mock-interview ${item.id}`)) } }, t('action.targetMock')),
+          h(Button, { disabled: busy, onClick: toggleStatus }, item.status === 'done' ? t('action.toggleOpen') : t('action.toggleDone')),
+          h('span', { className: 'ivw-spacer' }),
+          h(ConfirmButton, { tone: 'danger', label: t('action.delete'), confirmLabel: t('action.confirmDelete'), disabled: busy, onConfirm: () => { void run(async () => { try { await call('prep.remove', { id: item.id }); notify({ tone: 'success', text: t('notice.deleted') }); openDetail(null); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } })),
+        !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null,
+        h('div', { className: 'ivw-section' },
+          h('div', { className: 'ivw-card-title' }, t('prep.plan')),
+          groups.length === 0 ? h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('prep.planEmpty')))
+            : groups.map(group => h('div', { key: group.key, className: 'ivw-plan-group' },
+              h('div', { className: 'ivw-plan-date' }, group.key === '—' ? t('prep.plan') : group.key),
+              group.items.map(entry => h('div', { key: entry.id, className: 'ivw-plan-item' + (entry.done ? ' is-done' : '') },
+                h('input', { type: 'checkbox', checked: entry.done === true, disabled: planBusy, 'aria-label': entry.title, onChange: () => { void toggle(entry.id) } }),
+                h('div', { className: 'ivw-plan-main' },
+                  h('div', { className: 'ivw-plan-title' }, entry.title),
+                  h('div', { className: 'ivw-plan-sub' },
+                    h('span', null, entry.type),
+                    entry.minutes ? h('span', null, `${entry.minutes} min`) : null,
+                    (entry.topics ?? []).map(topic => h('span', { key: topic, className: 'ivw-tag' }, topic)))),
+                ))))),
+        docs.length > 0 ? h(DocPanel, { id: item.id, docs, doc, setDoc })
+          : h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('state.noDoc'))))
+    }
+
+    // ---- weaknesses ----
+    function WeaknessTab({ data, sessionId, send, refresh, notify, busy, run }) {
+      const [status, setStatus] = useState('')
+      const [severity, setSeverity] = useState('')
+      const [tag, setTag] = useState('')
+      const [query, setQuery] = useState('')
+      const all = data.items ?? []
+      const items = all.filter(item => {
+        if (status !== '' && item.status !== status) return false
+        if (severity !== '' && item.severity !== severity) return false
+        if (tag !== '' && !(item.tags ?? []).includes(tag)) return false
+        if (query.trim() !== '' && !`${item.topic} ${item.suggestion} ${(item.tags ?? []).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase())) return false
+        return true
+      })
+      const counts = data.counts ?? { open: 0, practicing: 0, mastered: 0 }
+      const setWeaknessStatus = (id, next) => run(async () => {
+        try { await call('weakness.setStatus', { id, status: next }); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) }
+      })
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-toolbar' },
+          h(Segmented, { value: status, onChange: setStatus, options: [
+            { value: '', label: `${t('weakness.all')} ${all.length}` },
+            { value: 'open', label: `${t('weakness.open')} ${counts.open}` },
+            { value: 'practicing', label: `${t('weakness.practicing')} ${counts.practicing}` },
+            { value: 'mastered', label: `${t('weakness.mastered')} ${counts.mastered}` },
+          ] }),
+          h('select', { className: 'ivw-select ivw-select-inline', value: severity, onChange: e => setSeverity(e.target.value), 'aria-label': t('weakness.allSeverity') },
+            h('option', { value: '' }, t('weakness.allSeverity')),
+            ['high', 'medium', 'low'].map(v => h('option', { key: v, value: v }, severityLabel(v)))),
+          h('select', { className: 'ivw-select ivw-select-inline', value: tag, onChange: e => setTag(e.target.value), 'aria-label': t('weakness.allTags') },
+            h('option', { value: '' }, t('weakness.allTags')),
+            (data.allTags ?? []).map(v => h('option', { key: v, value: v }, v))),
+          h('input', { className: 'ivw-input', style: { width: 150 }, type: 'search', value: query, placeholder: t('tab.weakness'), onChange: e => setQuery(e.target.value) })),
+        items.length === 0 ? h(Empty, null, t('weakness.empty'))
+          : items.map(item => h('div', { key: item.id, className: 'ivw-card' },
+            h('div', { className: 'ivw-card-top' },
+              h('div', { className: 'ivw-card-title' }, item.topic),
+              h(Badge, { tone: item.severity === 'high' ? ' is-error' : item.severity === 'medium' ? ' is-warn' : '' }, severityLabel(item.severity)),
+              h(Badge, { tone: item.status === 'mastered' ? ' is-ok' : item.status === 'practicing' ? ' is-busy' : '' }, t('weakness.' + item.status))),
+            (item.tags ?? []).length > 0 ? h('div', { className: 'ivw-tags' }, item.tags.map(value => h('span', { key: value, className: 'ivw-tag' }, value))) : null,
+            item.suggestion ? h('div', { className: 'ivw-hint' }, `${t('weakness.suggestion')}：${item.suggestion}`) : null,
+            (item.evidence ?? []).length > 0 ? h('div', { className: 'ivw-section', style: { gap: 4 } },
+              h('div', { className: 'ivw-hint' }, t('weakness.evidence')),
+              item.evidence.map((entry, index) => h('div', { key: index, className: 'ivw-evidence' },
+                [entry.company, entry.date].filter(Boolean).join(' · '),
+                entry.quote ? h('span', null, entry.quote) : null,
+                entry.note ? h('span', null, entry.note) : null))) : null,
+            h('div', { className: 'ivw-actions' },
+              h(Segmented, { value: item.status, onChange: next => setWeaknessStatus(item.id, next), options: ['open', 'practicing', 'mastered'].map(v => ({ value: v, label: t('weakness.' + v) })) }),
+              h('span', { className: 'ivw-hint' }, t('weakness.practice', { count: item.practiceCount ?? 0 })),
+              h('span', { className: 'ivw-spacer' }),
+              h(Button, { small: true, tone: 'primary', disabled: busy || !sessionId, onClick: () => { void run(() => send(`/weakness-drill ${item.id}`)) } }, t('action.drill'))))))
+    }
+
+    // ---- question bank ----
+    function QuestionTab({ data, sessionId, send, refresh, notify, busy, run }) {
+      const [category, setCategory] = useState('')
+      const [mastery, setMastery] = useState('')
+      const [query, setQuery] = useState('')
+      const [expanded, setExpanded] = useState({})
+      const all = data.items ?? []
+      const items = all.filter(item => {
+        if (category !== '' && item.category !== category) return false
+        if (mastery !== '' && item.mastery !== mastery) return false
+        if (query.trim() !== '' && !`${item.text} ${item.category} ${(item.companies ?? []).join(' ')} ${item.outline}`.toLowerCase().includes(query.trim().toLowerCase())) return false
+        return true
+      })
+      const setQuestionMastery = (id, next) => run(async () => {
+        try { await call('question.setMastery', { id, mastery: next }); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) }
+      })
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-toolbar' },
+          h(Segmented, { value: mastery, onChange: setMastery, options: [
+            { value: '', label: t('question.allMastery') },
+            { value: 'weak', label: t('mastery.weak') },
+            { value: 'ok', label: t('mastery.ok') },
+            { value: 'strong', label: t('mastery.strong') },
+          ] }),
+          h('select', { className: 'ivw-select ivw-select-inline', value: category, onChange: e => setCategory(e.target.value), 'aria-label': t('question.allCategories') },
+            h('option', { value: '' }, t('question.allCategories')),
+            (data.allCategories ?? []).map(v => h('option', { key: v, value: v }, v))),
+          h('input', { className: 'ivw-input', style: { width: 160 }, type: 'search', value: query, placeholder: t('tab.question'), onChange: e => setQuery(e.target.value) }),
+          h('span', { className: 'ivw-toolbar-count' }, `${items.length} / ${all.length}`)),
+        items.length === 0 ? h(Empty, null, t('question.empty'))
+          : items.map(item => h('div', { key: item.id, className: 'ivw-card' },
+            h('div', { className: 'ivw-card-top' },
+              h('span', { className: 'ivw-eyebrow' }, [item.category, ...(item.companies ?? []).slice(0, 2)].filter(Boolean).join(' · ') || t('kind.mock')),
+              h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery))),
+            h('div', { className: 'ivw-card-title', style: { whiteSpace: 'normal' } }, item.text),
+            h('div', { className: 'ivw-meta' },
+              h('span', null, t('question.asked', { count: item.askedCount ?? 0 })),
+              (item.sourceRefs ?? []).slice(0, 3).map((ref, index) => h('span', { key: index }, ref.company || ref.interviewId))),
+            item.outline ? h('div', null,
+              h('button', { type: 'button', className: 'ivw-link', onClick: () => setExpanded(prev => ({ ...prev, [item.id]: !prev[item.id] })) }, expanded[item.id] ? t('question.collapse') : t('question.expand')),
+              expanded[item.id] ? h('div', { className: 'ivw-quote', style: { marginTop: 6 } }, item.outline) : null) : null,
+            h('div', { className: 'ivw-actions' },
+              h(Segmented, { value: item.mastery, onChange: next => setQuestionMastery(item.id, next), options: ['weak', 'ok', 'strong'].map(v => ({ value: v, label: t('mastery.' + v) })) }),
+              h('span', { className: 'ivw-spacer' }),
+              sessionId ? h(Button, { small: true, disabled: busy, onClick: () => { void run(() => send(`/weakness-drill ${item.category || item.text.slice(0, 60)}`)) } }, t('action.drill')) : null))))
+    }
+
+    // ---- panel ----
+    const DETAIL_COMPONENTS = { resume: ResumeDetail, jd: JdDetail, interview: InterviewDetail, mock: MockDetail, prep: PrepDetail }
+
+    function Panel() {
+      const open = useStore(s => s.open)
+      const tab = useStore(s => s.tab)
+      const sessionId = useStore(s => s.sessionId)
+      useStore(s => s.localeRev)
+      const [overview, setOverview] = useState(null)
+      const [items, setItems] = useState([])
+      const [weaknesses, setWeaknesses] = useState({ items: [], allTags: [], counts: {} })
+      const [questions, setQuestions] = useState({ items: [], allCategories: [] })
+      const [jobs, setJobs] = useState([])
+      const [error, setError] = useState(null)
+      const [notice, setNotice] = useState(null)
+      const [detailId, setDetailId] = useState(null)
+      const [detailDoc, setDetailDoc] = useState(null)
+      const [busy, run] = useBusy()
+      const panelRef = useRef(null)
+      const noticeTimer = useRef(null)
+
+      const notify = useCallback(entry => {
+        setNotice(entry)
+        if (noticeTimer.current) clearTimeout(noticeTimer.current)
+        noticeTimer.current = setTimeout(() => setNotice(null), 6000)
+      }, [])
+
+      const refresh = useCallback(async () => {
+        try {
+          const [ov, listed, wk, qs, jobList] = await Promise.all([
+            call('overview'), call('items.list', {}), call('weakness.list', {}), call('question.list', {}), call('transcribe.list'),
+          ])
+          setOverview(ov)
+          setItems(listed.items ?? [])
+          setWeaknesses(wk)
+          setQuestions(qs)
+          setJobs(jobList ?? [])
+          setError(null)
+        } catch (err) {
+          setError(messageOf(err))
+        }
+      }, [])
+
+      useEffect(() => { void refresh() }, [refresh])
+      useEffect(() => { if (open) void refresh() }, [open, refresh])
+      useEffect(() => {
+        if (!open) return undefined
+        const onKey = event => { if (event.key === 'Escape') store.set({ open: false }) }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [open])
+      const hasActive = jobs.some(job => job.active)
+      useEffect(() => {
+        if (!open && !hasActive && AUTO_QUEUE.size === 0) return undefined
+        const timer = setInterval(() => { void refresh() }, hasActive ? 1500 : 4000)
+        return () => clearInterval(timer)
+      }, [open, hasActive, refresh])
+
+      const sessionRef = useRef(sessionId)
+      sessionRef.current = sessionId
+      useEffect(() => {
+        for (const job of jobs) {
+          if (!AUTO_QUEUE.has(job.itemId)) continue
+          if (job.phase === 'done') {
+            AUTO_QUEUE.delete(job.itemId)
+            const sid = sessionRef.current
+            if (sid) {
+              runInSession(sid, `/interview-organize ${job.itemId}`).then(
+                text => notify({ tone: 'success', text: text || t('notice.autoOrganize') }),
+                err => notify({ tone: 'error', text: t('notice.autoOrganizeFailed', { message: messageOf(err) }) }),
+              )
+            } else {
+              notify({ tone: 'warn', text: t('state.noSession') })
+            }
+          } else if (job.phase === 'failed' || job.phase === 'cancelled') {
+            AUTO_QUEUE.delete(job.itemId)
+          }
+        }
+      }, [jobs, notify])
+
+      useEffect(() => () => { if (noticeTimer.current) clearTimeout(noticeTimer.current) }, [])
+
+      const send = useCallback(async line => {
+        const sid = sessionRef.current
+        if (!sid) { notify({ tone: 'error', text: t('notice.noSession') }); throw new Error(t('notice.noSession')) }
+        try {
+          const text = await runInSession(sid, line)
+          notify({ tone: 'success', text: text || t('notice.sent') })
+          store.set({ open: false })
+          return text
+        } catch (error) {
+          notify({ tone: 'error', text: messageOf(error) })
+          return null
+        }
+      }, [notify])
+
+      const openTab = name => { setDetailId(null); setDetailDoc(null); store.set({ tab: name }) }
+      const openDetail = (id, doc) => { setDetailId(id); setDetailDoc(doc ?? null); if (id !== null && id !== undefined) store.set({ open: true }) }
+
+      if (!open) return null
+
+      const byKind = kind => items.filter(item => item.kind === kind)
+      const resumes = byKind('resume')
+      const jds = byKind('jd')
+      const interviews = byKind('interview')
+      const mocks = byKind('mock')
+      const preps = byKind('prep')
+      const counts = {
+        resume: resumes.length, jd: jds.length, interview: interviews.length,
+        mock: mocks.filter(item => item.status === 'completed').length,
+        prep: preps.length,
+        weakness: weaknesses.items.length,
+        question: questions.items.length,
+      }
+      const detail = detailId === null ? null : items.find(item => item.id === detailId) ?? null
+      Body: {
+        if (detail !== null) {
+          const Detail = DETAIL_COMPONENTS[detail.kind]
+          return h('div', { className: 'ivw-overlay' },
+            h('div', { className: 'ivw-backdrop', onClick: () => store.set({ open: false }) }),
+            h('aside', { className: 'ivw-panel', role: 'dialog', 'aria-modal': true, 'aria-label': t('panel.title'), tabIndex: -1, ref: panelRef },
+              h('div', { className: 'ivw-header' },
+                h(Button, { small: true, onClick: () => { setDetailId(null); setDetailDoc(null) } }, t('action.back')),
+                h(Icon, null),
+                h('div', { className: 'ivw-title' }, t('panel.title')),
+                h('span', { className: 'ivw-spacer' }),
+                h(Button, { small: true, onClick: () => { void refresh() } }, t('panel.refresh')),
+                h(Button, { small: true, onClick: () => store.set({ open: false }) }, t('panel.close'))),
+              error ? h('div', { className: 'ivw-notice is-error', role: 'alert' }, h('span', { className: 'ivw-notice-text' }, error)) : null,
+              notice ? h('div', { className: 'ivw-notice is-' + (notice.tone || 'info'), role: notice.tone === 'error' ? 'alert' : 'status' }, h('span', { className: 'ivw-notice-text' }, notice.text)) : null,
+              h('div', { className: 'ivw-body' },
+                h('div', { className: 'ivw-section' },
+                  h(Detail, {
+                    key: detail.id + ':' + (detailDoc ?? ''), item: detail, detailDoc, sessionId, send, refresh, notify, busy, run, openDetail, jds, preps, resumes,
+                  })))))
+        }
+        let content
+        if (tab === 'resume') content = h(ResumeTab, { items: resumes, sessionId, send, refresh, notify, openDetail, busy, run })
+        else if (tab === 'jd') content = h(JdTab, { items: jds, sessionId, send, refresh, notify, openDetail, busy, run })
+        else if (tab === 'interview') content = h(InterviewTab, { items: interviews, jobs, sessionId, send, refresh, notify, openDetail, busy, run })
+        else if (tab === 'mock') content = h(MockTab, { items: mocks, resumes, jds, sessionId, send, refresh, notify, openDetail, busy, run })
+        else if (tab === 'prep') content = h(PrepTab, { items: preps, jds, sessionId, send, refresh, notify, openDetail, busy, run })
+        else if (tab === 'weakness') content = h(WeaknessTab, { data: weaknesses, sessionId, send, refresh, notify, busy, run })
+        else if (tab === 'question') content = h(QuestionTab, { data: questions, sessionId, send, refresh, notify, busy, run })
+        else content = h(OverviewTab, { overview, openTab, openDetail, send, sessionId, refresh })
+        return h('div', { className: 'ivw-overlay' },
+          h('div', { className: 'ivw-backdrop', onClick: () => store.set({ open: false }) }),
+          h('aside', { className: 'ivw-panel', role: 'dialog', 'aria-modal': true, 'aria-label': t('panel.title'), tabIndex: -1, ref: panelRef },
+            h('div', { className: 'ivw-header' },
+              h(Icon, null),
+              h('div', { className: 'ivw-title' }, t('panel.title')),
+              h('span', { className: 'ivw-spacer' }),
+              h(Button, { small: true, onClick: () => { void refresh() } }, t('panel.refresh')),
+              h(Button, { small: true, onClick: () => store.set({ open: false }) }, t('panel.close'))),
+            h(TabBar, { tab, counts, onSelect: openTab }),
+            error ? h('div', { className: 'ivw-notice is-error', role: 'alert' }, h('span', { className: 'ivw-notice-text' }, error)) : null,
+            notice ? h('div', { className: 'ivw-notice is-' + (notice.tone || 'info'), role: notice.tone === 'error' ? 'alert' : 'status' }, h('span', { className: 'ivw-notice-text' }, notice.text)) : null,
+            h('div', { className: 'ivw-body' }, content)))
+      }
+    }
+
+    // ---- slot entries: sidebar entry + hidden session bridge ----
+    function FooterAction({ wide }) {
+      const open = useStore(s => s.open)
+      useStore(s => s.localeRev)
+      return h('button', {
+        type: 'button',
+        className: 'ivw-nav-btn' + (open ? ' is-active' : ''),
+        title: t('entry.title'),
+        'aria-expanded': open,
+        onClick: () => store.set({ open: !open }),
+      }, h(Icon, null), wide ? h('span', null, t('entry.label')) : null)
+    }
+
+    function SessionBridge({ sessionId }) {
+      useEffect(() => {
+        if (!sessionId) return undefined
+        store.set({ sessionId })
+        return () => {
+          if (store.get().sessionId === sessionId) store.set({ sessionId: null })
+        }
+      }, [sessionId])
+      return null
+    }
+
+    return {
+      inject: ['slots', 'remote', 'remote.commands', 'locale'],
+      apply(ctx) {
+        clientCtx = ctx
+        translate = ctx.locale.bind(NS)
+        ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'interview-workbench: dictionaries')
+        ctx.effect(() => ctx.locale.subscribe(() => {
+          translate = ctx.locale.bind(NS)
+          store.set({ localeRev: store.get().localeRev + 1 })
+        }), 'interview-workbench: locale')
+        ctx.effect(() => {
+          const tag = document.createElement('style')
+          tag.textContent = CSS
+          document.head.append(tag)
+          return () => { tag.remove() }
+        }, 'interview-workbench: styles')
+
+        ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
+          name: 'sidebar.footer.action',
+          id: 'interview-workbench',
+          order: 20,
+          label: () => t('entry.label'),
+        }, FooterAction))
+        ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
+          name: 'conversation.input.left',
+          id: 'interview-workbench-session-bridge',
+          order: 100,
+        }, SessionBridge))
+        ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+          name: 'shell.overlay',
+          id: 'interview-workbench-panel',
+          order: 20,
+        }, Panel))
+      },
+    }
+  },
+})
