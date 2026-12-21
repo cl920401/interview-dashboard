@@ -118,7 +118,7 @@ window.__ModuleLoader__.load({
       'notice.prepCreated': '备战已创建。',
       'notice.mockDraftDiscarded': '新建模拟会丢弃未完成的草稿。',
       'entry.resumePath': '简历文件路径（PDF / DOCX / DOC / RTF / MD / TXT）',
-      'entry.jdPath': 'JD 文件路径（PDF / DOCX / MD / TXT）',
+      'entry.jdPath': 'JD 文件路径（PDF / DOCX / MD / TXT / JPG / PNG / WebP 等）',
       'entry.audioPath': '音频或视频文件路径（m4a / mp3 / wav / mp4 等）',
       'entry.notesPath': '笔记文件路径（MD / TXT / DOCX / PDF）',
       'file.choose': '选择文件',
@@ -179,7 +179,7 @@ window.__ModuleLoader__.load({
       'resume.empty': '还没有简历。导入一份简历后，模拟面试、准备大纲都会基于它。',
       'resume.reimport': '重新导入',
       'jd.import': '导入岗位 JD',
-      'jd.hint': '支持粘贴文本或导入 PDF、DOCX、MD、TXT 文件；导入后自动分析岗位要求和考察重点。',
+      'jd.hint': '支持粘贴文本、导入 PDF / DOCX / MD / TXT 文档，或选择 JPG / PNG / WebP 等 JD 截图（本地 OCR 识别文字）；导入后自动分析岗位要求和考察重点。',
       'jd.empty': '还没有岗位 JD。导入后可以生成面试准备大纲和针对性模拟面试。',
       'jd.keywords': '技术关键词',
       'jd.level': '级别判断',
@@ -812,6 +812,7 @@ window.__ModuleLoader__.load({
     }
 
     const DOC_ACCEPT = '.pdf,.docx,.doc,.rtf,.md,.markdown,.txt'
+    const JD_ACCEPT = DOC_ACCEPT + ',.png,.jpg,.jpeg,.webp,.bmp,.gif,.tif,.tiff,.heic,.heif'
     const AUDIO_ACCEPT = '.m4a,.mp3,.wav,.aac,.flac,.ogg,.opus,.amr,.aiff,.aif,.caf,.mp4,.mov,.mkv,.webm,audio/*,video/mp4,video/quicktime'
 
     function formatBytes(bytes) {
@@ -1290,7 +1291,7 @@ window.__ModuleLoader__.load({
             ? h(TextArea, { label: t('label.jdText'), value: values.text, onChange: v => setField('text', v) })
             : h('div', { className: 'ivw-section', style: { gap: 6 } },
               h(FilePick, {
-                label: t('jd.file'), accept: DOC_ACCEPT, file: values.file,
+                label: t('jd.file'), accept: JD_ACCEPT, file: values.file,
                 onFile: next => setField('file', next), hint: t('jd.hint'),
                 warning: values.file ? t('upload.copyHint') : null,
               }),
