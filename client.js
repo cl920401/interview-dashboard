@@ -120,6 +120,24 @@ window.__ModuleLoader__.load({
       'entry.jdPath': 'JD 文件路径（PDF / DOCX / MD / TXT）',
       'entry.audioPath': '音频或视频文件路径（m4a / mp3 / wav / mp4 等）',
       'entry.notesPath': '笔记文件路径（MD / TXT / DOCX / PDF）',
+      'file.choose': '选择文件',
+      'file.change': '重新选择',
+      'file.clear': '移除',
+      'file.none': '未选择文件',
+      'file.usePath': '使用本机路径（高级）',
+      'file.hidePath': '收起本机路径',
+      'resume.file': '简历文件',
+      'jd.file': '岗位 JD 文件',
+      'audio.file': '面试音频 / 录像',
+      'notes.file': '面试笔记文件',
+      'upload.uploading': '上传中 {percent}%…',
+      'upload.failed': '上传失败（HTTP {status}）',
+      'upload.network': '上传中断，请确认本机服务可用后重试。',
+      'upload.aborted': '上传已取消。',
+      'upload.largeAudio': '文件较大，导入后会复制到工作台目录并占用同等磁盘空间。',
+      'upload.copyHint': '上传的文件会保存一份到工作台目录，原文件移动或删除不影响使用。',
+      'notice.jdDuplicate': '这份岗位 JD 已经导入过了。',
+      'notice.notesDuplicate': '这份面试笔记已经导入过了。',
       'label.text': '直接粘贴文本',
       'label.file': '文件路径',
       'label.path': '路径',
@@ -277,6 +295,24 @@ window.__ModuleLoader__.load({
       'action.makeTranscript': 'Organize transcript & analysis',
       'action.startMock': 'Start mock interview',
       'action.drill': 'Practice',
+      'file.choose': 'Choose file',
+      'file.change': 'Change file',
+      'file.clear': 'Remove',
+      'file.none': 'No file selected',
+      'file.usePath': 'Use local path (advanced)',
+      'file.hidePath': 'Hide local path',
+      'resume.file': 'Resume file',
+      'jd.file': 'Job description file',
+      'audio.file': 'Interview audio / video',
+      'notes.file': 'Interview notes file',
+      'upload.uploading': 'Uploading {percent}%…',
+      'upload.failed': 'Upload failed (HTTP {status})',
+      'upload.network': 'Upload interrupted. Check the local service and try again.',
+      'upload.aborted': 'Upload cancelled.',
+      'upload.largeAudio': 'This file is large; it will be copied into the workspace and use the same disk space.',
+      'upload.copyHint': 'The uploaded file is stored in the workspace, so moving or deleting the original does not affect it.',
+      'notice.jdDuplicate': 'This job description has already been imported.',
+      'notice.notesDuplicate': 'These interview notes have already been imported.',
       'state.loading': 'Loading…',
       'state.empty': 'Nothing here yet',
       'state.noDoc': 'No document yet. Use the button below to have the assistant generate it in the chat session.',
@@ -355,6 +391,8 @@ window.__ModuleLoader__.load({
 .ivw-btn-danger{border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-label-primary)}
 .ivw-btn-danger.is-armed{background:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-bg-base)}
 .ivw-btn-small{padding:4px 8px;font-size:12px}
+.ivw-filepick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ivw-file-info{font-size:12px;overflow-wrap:anywhere}
 .ivw-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer}
 .ivw-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
 .ivw-card-btn{display:flex;flex-direction:column;gap:6px;width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -515,6 +553,89 @@ window.__ModuleLoader__.load({
         try { return await fn() } finally { setBusy(false) }
       }, [])
       return [busy, run]
+    }
+
+    const DOC_ACCEPT = '.pdf,.docx,.doc,.rtf,.md,.markdown,.txt'
+    const AUDIO_ACCEPT = '.m4a,.mp3,.wav,.aac,.flac,.ogg,.opus,.amr,.aiff,.aif,.caf,.mp4,.mov,.mkv,.webm,audio/*,video/mp4,video/quicktime'
+
+    function formatBytes(bytes) {
+      const n = Number(bytes) || 0
+      if (n < 1024) return `${n} B`
+      if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`
+      if (n < 1024 * 1024 * 1024) return `${(n / 1048576).toFixed(1)} MB`
+      return `${(n / 1073741824).toFixed(2)} GB`
+    }
+
+    /** PUT a File to the local upload route, reporting progress as a 0–1 fraction. */
+    function uploadRaw(begun, file, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest()
+        xhr.open('PUT', begun.url)
+        xhr.setRequestHeader('Content-Type', 'application/octet-stream')
+        xhr.upload.onprogress = event => {
+          if (onProgress && event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total)
+        }
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) { resolve(); return }
+          let message = ''
+          try {
+            const body = JSON.parse(xhr.responseText)
+            message = body && body.error ? body.error.message : ''
+          } catch { /* not JSON */ }
+          reject(new Error(message || t('upload.failed', { status: xhr.status })))
+        }
+        xhr.onerror = () => reject(new Error(t('upload.network')))
+        xhr.onabort = () => reject(new Error(t('upload.aborted')))
+        xhr.send(file)
+      })
+    }
+
+    /** Reserve one upload token, stream the selected file to the Host, then finish the import. */
+    async function uploadFile(file, kind, meta, onProgress) {
+      const begun = await call('upload.begin', { kind, filename: file.name, size: file.size })
+      try {
+        await uploadRaw(begun, file, onProgress)
+      } catch (error) {
+        try { await call('upload.abort', { uploadId: begun.uploadId }) } catch { /* ignore */ }
+        throw error
+      }
+      try {
+        return await call('upload.finish', { uploadId: begun.uploadId, ...meta })
+      } catch (error) {
+        try { await call('upload.abort', { uploadId: begun.uploadId }) } catch { /* ignore */ }
+        throw error
+      }
+    }
+
+    function FilePick({ label: fieldLabel, accept, file, onFile, hint, warning }) {
+      const inputRef = useRef(null)
+      return h('div', { className: 'ivw-field' },
+        h('span', { className: 'ivw-field-label' }, fieldLabel),
+        h('div', { className: 'ivw-filepick' },
+          h('input', {
+            ref: inputRef,
+            type: 'file',
+            accept,
+            style: { display: 'none' },
+            tabIndex: -1,
+            onChange: event => {
+              const next = event.target.files && event.target.files[0] ? event.target.files[0] : null
+              event.target.value = ''
+              if (next) onFile(next)
+            },
+          }),
+          h(Button, { small: true, onClick: () => { if (inputRef.current) inputRef.current.click() } }, file ? t('file.change') : t('file.choose')),
+          file ? h('span', { className: 'ivw-file-info', title: file.name }, `${file.name}（${formatBytes(file.size)}）`) : h('span', { className: 'ivw-hint' }, hint || t('file.none')),
+          file ? h('button', { type: 'button', className: 'ivw-link', onClick: () => onFile(null) }, t('file.clear')) : null),
+        warning ? h('div', { className: 'ivw-hint' }, warning) : null)
+    }
+
+    function UploadProgress({ progress }) {
+      if (progress === null) return null
+      const percent = Math.round(Math.max(0, Math.min(1, progress)) * 100)
+      return h('div', { className: 'ivw-section', style: { gap: 4 } },
+        h(Progress, { percent }),
+        h('div', { className: 'ivw-hint' }, t('upload.uploading', { percent })))
     }
 
     // ---- markdown rendering ----
@@ -800,11 +921,16 @@ window.__ModuleLoader__.load({
     // ---- resume ----
     function ResumeTab({ items, sessionId, send, refresh, notify, openDetail, busy, run }) {
       const [showForm, setShowForm] = useState(false)
-      const [values, setValues] = useState({ path: '', title: '', auto: true })
+      const [values, setValues] = useState({ file: null, path: '', showPath: false, title: '', auto: true })
+      const [progress, setProgress] = useState(null)
       const setField = (key, value) => setValues(prev => ({ ...prev, [key]: value }))
+      const ready = values.file !== null || values.path.trim() !== ''
       const submit = () => run(async () => {
         try {
-          const result = await call('resume.import', { path: values.path, title: values.title })
+          setProgress(values.file ? 0 : null)
+          const result = values.file
+            ? await uploadFile(values.file, 'resume', { title: values.title }, value => setProgress(value))
+            : await call('resume.import', { path: values.path, title: values.title })
           await refresh()
           if (result.duplicate) { notify({ tone: 'warn', text: t('notice.resumeDuplicate') }); return }
           if (values.auto && sessionId && result.item.status !== 'ready') {
@@ -812,20 +938,29 @@ window.__ModuleLoader__.load({
             return
           }
           notify({ tone: result.warning ? 'warn' : 'success', text: result.warning || t('notice.resumeImported') })
-        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setProgress(null) }
       })
       return h('div', { className: 'ivw-section' },
         h('div', { className: 'ivw-tab-actions' },
           h(Button, { tone: 'primary', onClick: () => setShowForm(open => !open) }, showForm ? t('action.collapse') : t('resume.import')),
           h('span', { className: 'ivw-hint' }, t('resume.hint'))),
         showForm ? h('div', { className: 'ivw-card' },
-          h('div', { className: 'ivw-grid' },
-            h(Field, { label: t('entry.resumePath'), value: values.path, onChange: v => setField('path', v), placeholder: '/Users/me/resume.pdf' }),
-            h(Field, { label: t('label.title'), value: values.title, onChange: v => setField('title', v) })),
+          h(FilePick, {
+            label: t('resume.file'), accept: DOC_ACCEPT, file: values.file,
+            onFile: next => setField('file', next), hint: t('resume.hint'),
+            warning: values.file ? t('upload.copyHint') : null,
+          }),
+          h('button', {
+            type: 'button', className: 'ivw-link', style: { alignSelf: 'flex-start' },
+            onClick: () => setField('showPath', !values.showPath),
+          }, values.showPath ? t('file.hidePath') : t('file.usePath')),
+          values.showPath ? h(Field, { label: t('entry.resumePath'), value: values.path, onChange: v => setField('path', v), placeholder: '/Users/me/resume.pdf' }) : null,
+          h(Field, { label: t('label.title'), value: values.title, onChange: v => setField('title', v) }),
+          h(UploadProgress, { progress }),
           h('div', { className: 'ivw-actions' },
             h(Check, { label: t('label.auto'), checked: values.auto, onChange: v => setField('auto', v) }),
             h('span', { className: 'ivw-spacer' }),
-            h(Button, { tone: 'primary', disabled: busy || values.path.trim() === '', onClick: submit }, busy ? t('action.importing') : t('action.import'))),
+            h(Button, { tone: 'primary', disabled: busy || !ready, onClick: submit }, busy ? t('action.importing') : t('action.import'))),
           values.auto && !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null) : null,
         items.length === 0 ? h(Empty, null, t('resume.empty'))
           : h('div', { className: 'ivw-cards' }, items.map(item => h(CardButton, { key: item.id, onClick: () => openDetail(item.id) },
@@ -866,36 +1001,52 @@ window.__ModuleLoader__.load({
     function JdTab({ items, sessionId, send, refresh, notify, openDetail, busy, run }) {
       const [showForm, setShowForm] = useState(false)
       const [mode, setMode] = useState('text')
-      const [values, setValues] = useState({ text: '', path: '', company: '', role: '', title: '', auto: true })
+      const [values, setValues] = useState({ text: '', file: null, path: '', showPath: false, company: '', role: '', title: '', auto: true })
+      const [progress, setProgress] = useState(null)
       const setField = (key, value) => setValues(prev => ({ ...prev, [key]: value }))
-      const ready = mode === 'text' ? values.text.trim() !== '' : values.path.trim() !== ''
+      const ready = mode === 'text' ? values.text.trim() !== '' : (values.file !== null || values.path.trim() !== '')
       const submit = () => run(async () => {
         try {
-          const payload = mode === 'text'
-            ? { text: values.text, company: values.company, role: values.role, title: values.title }
-            : { path: values.path, company: values.company, role: values.role, title: values.title }
-          const result = await call('jd.import', payload)
+          setProgress(mode === 'file' && values.file ? 0 : null)
+          const meta = { company: values.company, role: values.role, title: values.title }
+          const result = mode === 'text'
+            ? await call('jd.import', { ...meta, text: values.text })
+            : values.file
+              ? await uploadFile(values.file, 'jd', meta, value => setProgress(value))
+              : await call('jd.import', { ...meta, path: values.path })
           await refresh()
+          if (result.duplicate) { notify({ tone: 'warn', text: t('notice.jdDuplicate') }); return }
           if (values.auto && sessionId && result.item.status !== 'analyzed') {
             await send(`/jd-analyze ${result.item.id}`)
             return
           }
           notify({ tone: result.warning ? 'warn' : 'success', text: result.warning || t('notice.jdImported') })
-        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setProgress(null) }
       })
       return h('div', { className: 'ivw-section' },
         h('div', { className: 'ivw-tab-actions' },
           h(Button, { tone: 'primary', onClick: () => setShowForm(open => !open) }, showForm ? t('action.collapse') : t('jd.import')),
           h('span', { className: 'ivw-hint' }, t('jd.hint'))),
         showForm ? h('div', { className: 'ivw-card' },
-          h(Segmented, { value: mode, onChange: setMode, options: [{ value: 'text', label: t('label.text') }, { value: 'path', label: t('label.file') }] }),
+          h(Segmented, { value: mode, onChange: setMode, options: [{ value: 'text', label: t('label.text') }, { value: 'file', label: t('file.choose') }] }),
           mode === 'text'
             ? h(TextArea, { label: t('label.jdText'), value: values.text, onChange: v => setField('text', v) })
-            : h(Field, { label: t('entry.jdPath'), value: values.path, onChange: v => setField('path', v) }),
+            : h('div', { className: 'ivw-section', style: { gap: 6 } },
+              h(FilePick, {
+                label: t('jd.file'), accept: DOC_ACCEPT, file: values.file,
+                onFile: next => setField('file', next), hint: t('jd.hint'),
+                warning: values.file ? t('upload.copyHint') : null,
+              }),
+              h('button', {
+                type: 'button', className: 'ivw-link', style: { alignSelf: 'flex-start' },
+                onClick: () => setField('showPath', !values.showPath),
+              }, values.showPath ? t('file.hidePath') : t('file.usePath')),
+              values.showPath ? h(Field, { label: t('entry.jdPath'), value: values.path, onChange: v => setField('path', v), placeholder: '/Users/me/jd.pdf' }) : null),
           h('div', { className: 'ivw-grid-3' },
             h(Field, { label: t('label.company'), value: values.company, onChange: v => setField('company', v) }),
             h(Field, { label: t('label.role'), value: values.role, onChange: v => setField('role', v) }),
             h(Field, { label: t('label.title'), value: values.title, onChange: v => setField('title', v) })),
+          h(UploadProgress, { progress }),
           h('div', { className: 'ivw-actions' },
             h(Check, { label: t('label.autoAnalyze'), checked: values.auto, onChange: v => setField('auto', v) }),
             h('span', { className: 'ivw-spacer' }),
@@ -964,35 +1115,46 @@ window.__ModuleLoader__.load({
 
     function InterviewTab({ items, jobs, sessionId, send, refresh, notify, openDetail, busy, run }) {
       const [form, setForm] = useState(null)
-      const [audio, setAudio] = useState({ path: '', company: '', role: '', round: '', interviewDate: '', language: 'auto', auto: true })
-      const [notes, setNotes] = useState({ mode: 'text', text: '', path: '', company: '', role: '', round: '', interviewDate: '', title: '', auto: true })
+      const [progress, setProgress] = useState(null)
+      const [audio, setAudio] = useState({ file: null, path: '', showPath: false, company: '', role: '', round: '', interviewDate: '', language: 'auto', auto: true })
+      const [notes, setNotes] = useState({ mode: 'text', text: '', file: null, path: '', showPath: false, company: '', role: '', round: '', interviewDate: '', title: '', auto: true })
       const setAudioField = (key, value) => setAudio(prev => ({ ...prev, [key]: value }))
       const setNotesField = (key, value) => setNotes(prev => ({ ...prev, [key]: value }))
+      const audioReady = audio.file !== null || audio.path.trim() !== ''
+      const notesReady = notes.mode === 'text' ? notes.text.trim() !== '' : (notes.file !== null || notes.path.trim() !== '')
       const submitAudio = () => run(async () => {
         try {
-          const imported = await call('interview.importAudio', audio)
-          const id = imported.item.id
-          if (imported.duplicate && imported.item.docs?.raw) {
+          setProgress(audio.file ? 0 : null)
+          const meta = { company: audio.company, role: audio.role, round: audio.round, interviewDate: audio.interviewDate, language: audio.language }
+          const result = audio.file
+            ? await uploadFile(audio.file, 'audio', meta, value => setProgress(value))
+            : await call('interview.importAudio', { ...meta, path: audio.path })
+          const item = result.item
+          if (result.duplicate && item.docs?.raw) {
             notify({ tone: 'warn', text: t('notice.audioDuplicate') })
             await refresh()
             return
           }
-          if (audio.auto) AUTO_QUEUE.add(id)
-          await call('transcribe.start', { id })
+          if (audio.auto) AUTO_QUEUE.add(item.id)
+          await call('transcribe.start', { id: item.id })
           await refresh()
           notify({ tone: 'success', text: t('notice.transcribeStarted') })
-        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setProgress(null) }
       })
       const submitNotes = () => run(async () => {
         try {
-          const payload = notes.mode === 'text'
-            ? { text: notes.text, company: notes.company, role: notes.role, round: notes.round, interviewDate: notes.interviewDate, title: notes.title }
-            : { path: notes.path, company: notes.company, role: notes.role, round: notes.round, interviewDate: notes.interviewDate, title: notes.title }
-          const result = await call('interview.importNotes', payload)
+          setProgress(notes.mode === 'file' && notes.file ? 0 : null)
+          const meta = { company: notes.company, role: notes.role, round: notes.round, interviewDate: notes.interviewDate, title: notes.title }
+          const result = notes.mode === 'text'
+            ? await call('interview.importNotes', { ...meta, text: notes.text })
+            : notes.file
+              ? await uploadFile(notes.file, 'notes', meta, value => setProgress(value))
+              : await call('interview.importNotes', { ...meta, path: notes.path })
           await refresh()
+          if (result.duplicate) { notify({ tone: 'warn', text: t('notice.notesDuplicate') }); return }
           if (notes.auto && sessionId) { await send(`/interview-organize ${result.item.id}`); return }
           notify({ tone: result.warning ? 'warn' : 'success', text: result.warning || t('notice.notesImported') })
-        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setProgress(null) }
       })
       return h('div', { className: 'ivw-section' },
         h('div', { className: 'ivw-tab-actions' },
@@ -1000,7 +1162,16 @@ window.__ModuleLoader__.load({
           h(Button, { tone: form === 'notes' ? 'primary' : undefined, onClick: () => setForm(form === 'notes' ? null : 'notes') }, t('interview.importNotes')),
           h('span', { className: 'ivw-hint' }, t('interview.audioHint'))),
         form === 'audio' ? h('div', { className: 'ivw-card' },
-          h(Field, { label: t('entry.audioPath'), value: audio.path, onChange: v => setAudioField('path', v), placeholder: '/Users/me/recording.m4a' }),
+          h(FilePick, {
+            label: t('audio.file'), accept: AUDIO_ACCEPT, file: audio.file,
+            onFile: next => setAudioField('file', next), hint: t('interview.audioHint'),
+            warning: audio.file ? (audio.file.size > 100 * 1024 * 1024 ? t('upload.largeAudio') : t('upload.copyHint')) : null,
+          }),
+          h('button', {
+            type: 'button', className: 'ivw-link', style: { alignSelf: 'flex-start' },
+            onClick: () => setAudioField('showPath', !audio.showPath),
+          }, audio.showPath ? t('file.hidePath') : t('file.usePath')),
+          audio.showPath ? h(Field, { label: t('entry.audioPath'), value: audio.path, onChange: v => setAudioField('path', v), placeholder: '/Users/me/recording.m4a' }) : null,
           h('div', { className: 'ivw-grid-3' },
             h(Field, { label: t('label.company'), value: audio.company, onChange: v => setAudioField('company', v) }),
             h(Field, { label: t('label.role'), value: audio.role, onChange: v => setAudioField('role', v) }),
@@ -1009,15 +1180,26 @@ window.__ModuleLoader__.load({
             h(Field, { label: t('label.date'), value: audio.interviewDate, onChange: v => setAudioField('interviewDate', v), placeholder: '2026-12-21' }),
             h(Select, { label: t('label.language'), value: audio.language, onChange: v => setAudioField('language', v), options: ['auto', 'zh', 'en', 'yue', 'ja', 'ko'].map(v => ({ value: v, label: v })) }),
             h(Check, { label: t('label.autoOrganize'), checked: audio.auto, onChange: v => setAudioField('auto', v) })),
+          h(UploadProgress, { progress }),
           h('div', { className: 'ivw-actions' },
             h('span', { className: 'ivw-hint' }, t('interview.audioHint')),
             h('span', { className: 'ivw-spacer' }),
-            h(Button, { tone: 'primary', disabled: busy || audio.path.trim() === '', onClick: submitAudio }, busy ? t('action.importing') : t('action.startTranscribe')))) : null,
+            h(Button, { tone: 'primary', disabled: busy || !audioReady, onClick: submitAudio }, busy ? t('action.importing') : t('action.startTranscribe')))) : null,
         form === 'notes' ? h('div', { className: 'ivw-card' },
-          h(Segmented, { value: notes.mode, onChange: v => setNotesField('mode', v), options: [{ value: 'text', label: t('label.text') }, { value: 'path', label: t('label.file') }] }),
+          h(Segmented, { value: notes.mode, onChange: v => setNotesField('mode', v), options: [{ value: 'text', label: t('label.text') }, { value: 'file', label: t('file.choose') }] }),
           notes.mode === 'text'
             ? h(TextArea, { label: t('label.notesText'), value: notes.text, onChange: v => setNotesField('text', v) })
-            : h(Field, { label: t('entry.notesPath'), value: notes.path, onChange: v => setNotesField('path', v) }),
+            : h('div', { className: 'ivw-section', style: { gap: 6 } },
+              h(FilePick, {
+                label: t('notes.file'), accept: DOC_ACCEPT, file: notes.file,
+                onFile: next => setNotesField('file', next), hint: t('interview.notesHint'),
+                warning: notes.file ? t('upload.copyHint') : null,
+              }),
+              h('button', {
+                type: 'button', className: 'ivw-link', style: { alignSelf: 'flex-start' },
+                onClick: () => setNotesField('showPath', !notes.showPath),
+              }, notes.showPath ? t('file.hidePath') : t('file.usePath')),
+              notes.showPath ? h(Field, { label: t('entry.notesPath'), value: notes.path, onChange: v => setNotesField('path', v), placeholder: '/Users/me/notes.md' }) : null),
           h('div', { className: 'ivw-grid-3' },
             h(Field, { label: t('label.company'), value: notes.company, onChange: v => setNotesField('company', v) }),
             h(Field, { label: t('label.role'), value: notes.role, onChange: v => setNotesField('role', v) }),
@@ -1026,10 +1208,11 @@ window.__ModuleLoader__.load({
             h(Field, { label: t('label.date'), value: notes.interviewDate, onChange: v => setNotesField('interviewDate', v), placeholder: '2026-12-21' }),
             h(Field, { label: t('label.title'), value: notes.title, onChange: v => setNotesField('title', v) }),
             h(Check, { label: t('label.auto'), checked: notes.auto, onChange: v => setNotesField('auto', v) })),
+          h(UploadProgress, { progress }),
           h('div', { className: 'ivw-actions' },
             h('span', { className: 'ivw-hint' }, t('interview.notesHint')),
             h('span', { className: 'ivw-spacer' }),
-            h(Button, { tone: 'primary', disabled: busy || (notes.mode === 'text' ? notes.text.trim() === '' : notes.path.trim() === ''), onClick: submitNotes }, busy ? t('action.importing') : t('action.import'))),
+            h(Button, { tone: 'primary', disabled: busy || !notesReady, onClick: submitNotes }, busy ? t('action.importing') : t('action.import'))),
           notes.auto && !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null) : null,
         h(JobsPanel, { jobs, notify, refresh }),
         items.length === 0 ? h(Empty, null, t('interview.empty'))

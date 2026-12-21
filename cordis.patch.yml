@@ -8,4 +8,6 @@
         language: 'auto'
         # 录音切分参数（秒）。
         chunkSeconds: 20
+        # 单个音频/视频上传大小上限（MB），默认 500。文档类上限固定为 30MB。
+        maxUploadMb: 500
         maxChunkSeconds: 24

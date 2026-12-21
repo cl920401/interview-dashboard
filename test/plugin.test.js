@@ -164,4 +164,31 @@ test('RPC channel rejects non-owner peers and maps routes', async () => {
   assert.equal(allowed.value.retention.maxMocks, 3)
   const unknown = await handler('nope', {}, undefined, { principal: { kind: 'owner' } })
   assert.equal(unknown.error.code, 'unknown-endpoint')
+  const begun = await handler('upload.begin', { kind: 'resume', filename: 'a.md', size: 10 }, undefined, { principal: { kind: 'owner' } })
+  assert.equal(begun.ok, true)
+  assert.match(begun.value.url, /^\/interview-workbench\/upload\/[a-f0-9]{32}$/)
+  const aborted = await handler('upload.abort', { uploadId: begun.value.uploadId }, undefined, { principal: { kind: 'owner' } })
+  assert.equal(aborted.ok, true)
+  assert.equal(aborted.value.aborted, true)
+})
+
+test('apply registers the media and upload web routes', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'interview-workbench-routes-'))
+  const paths = []
+  const ctx = {
+    logger: { warn() {} },
+    get() { return undefined },
+    effect(fn) { fn(); return () => {} },
+    inject(deps, callback) {
+      if (deps.includes('connection') || !deps.includes('webServer')) return undefined
+      const c = {
+        effect(fn) { fn(); return () => {} },
+        webServer: { register(route) { paths.push(route.path); return () => {} } },
+      }
+      callback(c)
+      return undefined
+    },
+  }
+  apply(ctx, { dataDir: dir })
+  assert.deepEqual(paths.sort(), ['/interview-workbench/media', '/interview-workbench/upload'])
 })
