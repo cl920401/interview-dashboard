@@ -22,6 +22,35 @@ BANKS=[
  ('win','10｜后端进阶面试篇','后端技术进阶之路'),
 ]
 
+
+KEYWORDS = {
+ 'java': ['java','面向对象','封装','继承','多态','string','异常','反射','泛型','jdk','jre','io'],
+ 'collections': ['java','集合','hashmap','arraylist','linkedlist','concurrenthashmap','list','map','set'],
+ 'juc': ['java','并发','多线程','线程池','synchronized','volatile','aqs','cas','lock','juc','线程'],
+ 'jvm': ['jvm','java虚拟机','gc','垃圾回收','类加载','内存模型','字节码','堆','栈','调优'],
+ 'spring': ['spring','springboot','spring boot','aop','ioc','bean','springmvc','事务','mybatis'],
+ 'cpp': ['c++','cpp','stl','指针','引用','虚函数','模板','内存管理','析构'],
+ 'golang': ['go','golang','goroutine','gmp','channel','slice','defer','interface','协程','并发'],
+ 'python': ['python','gil','装饰器','生成器','迭代器','asyncio','协程','django','flask'],
+ 'mysql': ['mysql','sql','索引','事务','隔离级别','锁','innodb','mvcc','explain','慢查询','分库分表','数据库'],
+ 'redis': ['redis','缓存','分布式锁','持久化','rdb','aof','主从','哨兵','cluster','过期','淘汰','大key','热key'],
+ 'network': ['网络','tcp','udp','http','https','dns','cdn','三次握手','四次挥手','socket','ip','arp','tls','websocket'],
+ 'os': ['操作系统','os','进程','线程','死锁','内存管理','虚拟内存','进程调度','文件系统','epoll','零拷贝'],
+ 'data': ['数据结构','算法','链表','二叉树','排序','动态规划','哈希表','栈','队列','递归','时间复杂度','lru','图'],
+ 'mq': ['消息队列','mq','kafka','rocketmq','rabbitmq','生产者','消费者','消息丢失','重复消费','顺序','事务消息'],
+ 'cap': ['分布式','cap','base','一致性','分布式事务','2pc','tcc','raft','paxos','租约','限流','熔断'],
+ 'systemdesign': ['系统设计','架构','秒杀','短链','rpc','点赞','分布式id','限流','微服务','高并发','高可用','qps'],
+ 'linux': ['linux','命令','shell','ps','top','grep','awk','sed','netstat','端口','权限','chmod'],
+ 'git': ['git','rebase','merge','分支','commit','reset','revert','stash','pull','fetch','冲突'],
+ 'docker': ['docker','容器','镜像','dockerfile','k8s','kubernetes','cgroup','namespace','compose'],
+ 'test_dev': ['测试开发','测试','自动化测试','手工测试','qa','测试基础'],
+ 'business_testing': ['测试','功能测试','业务测试','测试用例','黑盒','白盒','缺陷','app测试','web测试','回归测试','冒烟'],
+ 'python_automation': ['python','自动化测试','pytest','selenium','requests','appium','自动化'],
+ 'java_automation': ['java','自动化测试','selenium','testng','junit','appium','自动化'],
+ 'performance_testing': ['性能测试','压测','jmeter','loadrunner','qps','tps','响应时间','吞吐量','性能'],
+ 'win': ['后端','进阶','系统设计','微服务','分布式','架构','学习路径'],
+}
+
 def strip_tags(s):
     return html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
 
@@ -131,7 +160,7 @@ for slug,group,title in BANKS:
         Q.append({'title':sec['title'],'questions':qlist})
     bank={'id':slug,'title':title,'group':group,'sourceUrl':f'https://www.xiaolincoding.com/interview/{slug}.html','questionCount':n,'charCount':chars,'sections':Q}
     json.dump(bank, open(f'{OUT}/{slug}.json','w'), ensure_ascii=False, indent=1)
-    index['banks'].append({'id':slug,'title':title,'group':group,'file':f'{slug}.json','questionCount':n,'charCount':chars,'sections':[{'title':sec['title'],'count':len(sec['questions'])} for sec in Q],'sourceUrl':bank['sourceUrl']})
+    index['banks'].append({'id':slug,'title':title,'group':group,'file':f'{slug}.json','questionCount':n,'charCount':chars,'sectionCount':len(Q),'keywords':KEYWORDS.get(slug, []),'sourceUrl':bank['sourceUrl']})
     if group not in seen_groups: seen_groups.append(group)
     totalq+=n; totalchars+=chars
     print(f'{slug:22s} {title:22s} q={n:4d} chars={chars}')

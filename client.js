@@ -231,6 +231,78 @@ window.__ModuleLoader__.load({
       'weakness.practice': '已练 {count} 次',
       'weakness.suggestion': '改进建议',
       'question.empty': '题库还是空的。整理面试记录或完成模拟面试后，真题会自动汇总到这里。',
+      'action.search': '搜索',
+      'question.searchPlaceholder': '搜索题目、知识点或题库…',
+      'question.loadFailed': '加载题库失败：{message}',
+      'question.retry': '重试',
+      'question.resumeTitle': '当前简历',
+      'question.changeResume': '更换简历',
+      'question.noResumeTitle': '还没有可用简历',
+      'question.noResumeDesc': '导入并整理简历后，会按技术栈推荐题库；也可以直接搜索或浏览下方全部题库。',
+      'question.goResume': '去导入简历',
+      'question.recTitle': '根据简历推荐',
+      'question.recSub': '结合简历、目标 JD 和薄弱点匹配',
+      'question.recEmpty': '简历里没识别到明确的技术关键词，可以从下方目录选择或直接搜索。',
+      'question.noResumeRec': '导入简历后这里会按技术栈推荐题库。',
+      'question.continue': '继续学习',
+      'question.continueHint': '上次看到题目：{question}',
+      'question.continueBtn': '继续',
+      'question.bankOpen': '进入题库查看题目',
+      'question.bankStatsShort': '已补充 {mine} · 已练 {practiced}',
+      'question.catalog': '全部题库',
+      'question.catalogSub': '共 {banks} 个题库 · {questions} 道题',
+      'question.bankCount': '{count} 题',
+      'question.bankMine': '已补充 {count}',
+      'question.myTitle': '我的题目',
+      'question.mySub': '来自真实面试、模拟和你的补充',
+      'question.viewAll': '查看全部',
+      'question.myEmpty': '还没有我的题目。整理一场面试，或练一道预置题后会出现在这里。',
+      'question.browsePresets': '去浏览预置题库',
+      'question.originInterview': '真题',
+      'question.originMock': '模拟',
+      'question.originManual': '手动',
+      'question.originPreset': '预置补充',
+      'question.answerLinked': '已关联预置答案',
+      'question.searchTitle': '搜索 “{query}”',
+      'question.searchMine': '我的题目',
+      'question.searchPreset': '预置题库',
+      'question.searchNoResult': '没有找到匹配的题目，换个关键词试试。',
+      'question.searchAllMine': '在「我的题目」中查看全部',
+      'question.searchLoading': '搜索中…',
+      'question.bankBack': '返回题库',
+      'question.bankProgress': '已补充 {mine} · 已练 {practiced} · 真题出现 {real} · 共 {total} 题',
+      'question.bankSearch': '题库内搜索',
+      'question.bankAll': '全部',
+      'question.bankEmpty': '没有符合条件的题目。',
+      'question.clearFilter': '清空筛选',
+      'question.answerLoading': '加载参考答案…',
+      'question.answerFailed': '参考答案加载失败：{message}',
+      'question.referenceFrom': '预置参考答案 · 来自「{bank}」',
+      'question.myOutline': '我的提纲 / 笔记',
+      'question.supplement': '补充到我的题库',
+      'question.supplemented': '已在我的题库',
+      'question.supplementedShort': '已补充',
+      'question.removeMine': '移出我的题库',
+      'question.unlink': '取消关联',
+      'question.supplementedNotice': '已补充到我的题库。',
+      'question.removedNotice': '已移出我的题库。',
+      'question.unlinkedNotice': '已取消预置题关联，题目和真题证据保留。',
+      'question.markedNotice': '已标记为「{mastery}」。',
+      'question.leftFilter': '已标记为「{mastery}」，移出当前筛选。',
+      'question.askedShort': '真题 ×{count}',
+      'question.showAnswer': '查看参考答案',
+      'question.hideReference': '收起参考答案',
+      'question.openBank': '查看题库：{title}',
+      'question.findSimilar': '查找相似预置题',
+      'question.matchLoading': '正在查找…',
+      'question.matchNone': '没有找到相似的预置题。',
+      'question.matchSuggest': '发现相似的预置题，确认后才会合并：',
+      'question.merge': '合并',
+      'question.ignore': '不是同一题',
+      'question.mergedNotice': '已合并「{title}」，真题证据已保留。',
+      'question.ignoredNotice': '已忽略这个候选。',
+      'question.drill': '练这题',
+      'question.mineSearch': '搜索我的题目',
       'question.sourceAll': '全部',
       'question.sourcePreset': '预置题库',
       'question.sourceMine': '我的题目',
@@ -462,6 +534,26 @@ window.__ModuleLoader__.load({
 .ivw-btn-danger{border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-label-primary)}
 .ivw-btn-danger.is-armed{background:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-bg-base)}
 .ivw-btn-small{padding:4px 8px;font-size:12px}
+.ivw-searchbar{display:flex;gap:8px;align-items:center}
+.ivw-searchbar .ivw-input{flex:1;min-width:0}
+.ivw-section-title{font-size:14px;font-weight:600}
+.ivw-section-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ivw-chips{display:flex;gap:4px;flex-wrap:wrap}
+.ivw-chip{padding:4px 9px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.ivw-chip:hover,.ivw-chip.is-active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-brand-primary)}
+.ivw-catalog{display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);overflow:hidden}
+.ivw-catalog-group+.ivw-catalog-group{border-top:1px solid var(--dsw-alias-border-l1)}
+.ivw-catalog-row{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:10px 12px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ivw-catalog-row:hover{background:var(--dsw-alias-bg-layer-2)}
+.ivw-catalog-arrow{width:12px;flex:none;color:var(--dsw-alias-label-secondary)}
+.ivw-catalog-title{font-size:13px;font-weight:600}
+.ivw-catalog-banks{display:flex;flex-direction:column;gap:2px;padding:2px 8px 8px 24px}
+.ivw-catalog-banks .ivw-row{padding:7px 10px}
+.ivw-qrow{display:flex;align-items:flex-start;gap:8px;width:100%;box-sizing:border-box;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ivw-qnum{flex:none;min-width:34px;font-size:11px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;padding-top:2px}
+.ivw-qtext{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.55;overflow-wrap:anywhere}
+.ivw-toggle{flex:none;color:var(--dsw-alias-label-secondary);padding-top:1px}
+.ivw-answer{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--dsw-alias-border-l1);margin-top:2px}
 .ivw-preset-panel{display:flex;flex-direction:column;gap:10px}
 .ivw-preset-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ivw-preset-group{display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1px solid var(--dsw-alias-border-l1)}
@@ -1744,185 +1836,766 @@ window.__ModuleLoader__.load({
               h(Button, { small: true, tone: 'primary', disabled: busy, onClick: () => { void run(() => send(`/weakness-drill ${item.id}`)) } }, t('action.drill'))))))
     }
 
-    // ---- question bank ----
-    const QUESTION_PAGE_SIZE = 50
+    // ---- question bank (home recommendations → bank detail → mine, on-demand loading) ----
+    const QUESTION_PAGE = 20
+    const QUESTION_UI = {
+      view: {
+        mode: 'home', bankId: '', section: '', bankMastery: '', bankQuery: '', expandedId: '', groupOpen: '',
+        searchQuery: '', mineQuery: '', mineMastery: '', mineExpandedId: '',
+      },
+    }
+    const ANSWER_CACHE = new Map()
+    const answerKey = (bankId, questionId) => `${bankId}:${questionId}`
 
-    function QuestionTab({ data, sessionId, send, refresh, notify, busy, run }) {
-      const [category, setCategory] = useState('')
-      const [mastery, setMastery] = useState('')
-      const [source, setSource] = useState('')
-      const [bank, setBank] = useState('')
-      const [query, setQuery] = useState('')
-      const [expanded, setExpanded] = useState({})
-      const [items, setItems] = useState([])
-      const [meta, setMeta] = useState({ total: 0, allCategories: [], allBanks: [], counts: { total: 0, preset: 0, mine: 0 } })
-      const [truncated, setTruncated] = useState(false)
-      const [loading, setLoading] = useState(true)
-      const [presets, setPresets] = useState({ banks: [], groups: [], selectedCount: 0 })
-      const [showPresets, setShowPresets] = useState(false)
-      const [presetBusy, setPresetBusy] = useState(false)
-      const ticket = useRef(0)
+    function patchAnswerCache(bankId, questionId, patch) {
+      const key = answerKey(bankId, questionId)
+      const current = ANSWER_CACHE.get(key)
+      if (current) ANSWER_CACHE.set(key, { ...current, ...patch })
+    }
 
-      const loadQuestions = useCallback(async (offset, append) => {
-        const mine = ++ticket.current
-        setLoading(true)
+    async function loadPresetAnswer(bankId, questionId) {
+      const key = answerKey(bankId, questionId)
+      if (ANSWER_CACHE.has(key)) return ANSWER_CACHE.get(key)
+      const data = await call('preset.question', { bankId, questionId })
+      ANSWER_CACHE.set(key, data)
+      return data
+    }
+
+    function QuestionTab({ data, sessionId, send, refresh, notify, busy, run, openTab }) {
+      const [view, setView] = useState(() => ({ ...QUESTION_UI.view }))
+      const patchView = useCallback(patch => {
+        setView(prev => {
+          const next = { ...prev, ...patch }
+          QUESTION_UI.view = next
+          return next
+        })
+      }, [])
+      const goHome = useCallback(() => patchView({ mode: 'home', bankId: '', expandedId: '', bankQuery: '', section: '', bankMastery: '', mineExpandedId: '' }), [patchView])
+      const openBank = useCallback((bankId, extra = {}) => patchView({
+        mode: 'bank', bankId, section: '', bankMastery: '', bankQuery: '', expandedId: '', ...extra,
+      }), [patchView])
+      const openMine = useCallback((extra = {}) => patchView({
+        mode: 'mine', mineQuery: '', mineMastery: '', mineExpandedId: '', ...extra,
+      }), [patchView])
+      const openSearch = useCallback(query => patchView({ mode: 'search', searchQuery: query }), [patchView])
+
+      let body
+      if (view.mode === 'bank') body = h(BankView, { view, patchView, notify, refresh, send, busy, run, goHome })
+      else if (view.mode === 'mine') body = h(MineView, { view, patchView, notify, refresh, send, busy, run, goHome, openBank })
+      else if (view.mode === 'search') body = h(SearchView, { view, patchView, openBank, openMine, goHome })
+      else body = h(HomeView, { patchView, openBank, openMine, openTab, refresh })
+      return h('div', { className: 'ivw-section' }, body)
+    }
+
+    function HomeView({ patchView, openBank, openMine, openTab, refresh }) {
+      const [data, setData] = useState({ loading: true, error: null, recommend: null, presets: null, mine: null })
+      const [searchText, setSearchText] = useState('')
+      const [openGroup, setOpenGroup] = useState(QUESTION_UI.view.groupOpen || '')
+      const load = useCallback(async () => {
+        setData(prev => ({ ...prev, loading: true, error: null }))
         try {
-          const result = await call('question.list', {
-            category, mastery, source, bank, query: query.trim(), offset, limit: QUESTION_PAGE_SIZE,
-          })
-          if (mine !== ticket.current) return
-          setItems(prev => (append ? [...prev, ...result.items] : result.items))
-          setMeta({
-            total: result.total,
-            allCategories: result.allCategories ?? [],
-            allBanks: result.allBanks ?? [],
-            counts: result.counts ?? { total: 0, preset: 0, mine: 0 },
-          })
-          setTruncated(result.truncated === true)
+          const [recommend, presets, mine] = await Promise.all([
+            call('preset.recommend'), call('preset.list'), call('question.list', { limit: 5, offset: 0 }),
+          ])
+          setData({ loading: false, error: null, recommend, presets, mine })
         } catch (error) {
-          if (mine === ticket.current) notify({ tone: 'error', text: messageOf(error) })
-        } finally {
-          if (mine === ticket.current) setLoading(false)
+          setData({ loading: false, error: messageOf(error), recommend: null, presets: null, mine: null })
         }
-      }, [category, mastery, source, bank, query, notify])
-
-      const loadPresets = useCallback(async () => {
-        try { setPresets(await call('preset.list')) } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
-      }, [notify])
-
-      useEffect(() => { void loadPresets() }, [loadPresets])
-
+      }, [])
+      useEffect(() => { void load() }, [load])
       useEffect(() => {
-        const timer = setTimeout(() => { void loadQuestions(0, false) }, 180)
+        const text = searchText.trim()
+        if (text === '') return undefined
+        const timer = setTimeout(() => { patchView({ mode: 'search', searchQuery: text }) }, 400)
         return () => clearTimeout(timer)
-      }, [loadQuestions])
-
-      const toggleBank = async info => {
-        if (presetBusy) return
-        setPresetBusy(true)
-        try {
-          if (info.selected) {
-            const result = await call('preset.remove', { bankId: info.id })
-            notify({ tone: 'success', text: t('preset.removed', { title: info.title, count: result.removed }) })
-            if (bank === info.id) setBank('')
-          } else {
-            const result = await call('preset.import', { bankId: info.id })
-            notify({ tone: 'success', text: t('preset.imported', { title: info.title, added: result.added, total: result.total }) })
-          }
-          await loadPresets()
-          await loadQuestions(0, false)
-          await refresh()
-        } catch (error) {
-          notify({ tone: 'error', text: messageOf(error) })
-        } finally {
-          setPresetBusy(false)
-        }
+      }, [searchText, patchView])
+      const submitSearch = () => {
+        const text = searchText.trim()
+        if (text !== '') patchView({ mode: 'search', searchQuery: text })
       }
 
-      const setAllBanks = async select => {
-        if (presetBusy) return
-        setPresetBusy(true)
-        try {
-          let changed = 0
-          for (const info of presets.banks ?? []) {
-            if (select && !info.selected) { await call('preset.import', { bankId: info.id }); changed++ }
-            if (!select && info.selected) { await call('preset.remove', { bankId: info.id }); changed++ }
-          }
-          notify({ tone: 'success', text: select ? t('preset.allImported', { count: changed }) : t('preset.allRemoved', { count: changed }) })
-          if (!select) setBank('')
-          await loadPresets()
-          await loadQuestions(0, false)
-          await refresh()
-        } catch (error) {
-          notify({ tone: 'error', text: messageOf(error) })
-        } finally {
-          setPresetBusy(false)
-        }
+      const searchBar = h('div', { className: 'ivw-searchbar' },
+        h('input', {
+          className: 'ivw-input', type: 'search', value: searchText,
+          placeholder: t('question.searchPlaceholder'), 'aria-label': t('question.searchPlaceholder'),
+          onChange: event => setSearchText(event.target.value),
+          onKeyDown: event => { if (event.key === 'Enter') submitSearch() },
+        }),
+        h(Button, { small: true, disabled: searchText.trim() === '', onClick: submitSearch }, t('action.search')))
+
+      if (data.loading && data.presets === null) return h('div', { className: 'ivw-section' }, searchBar, h(Empty, null, t('state.loading')))
+      if (data.error !== null) {
+        return h('div', { className: 'ivw-section' }, searchBar,
+          h('div', { className: 'ivw-notice is-error', role: 'alert' },
+            h('span', { className: 'ivw-notice-text' }, t('question.loadFailed', { message: data.error })),
+            h(Button, { small: true, onClick: () => { void load() } }, t('question.retry'))))
       }
 
-      const setQuestionMastery = (id, next) => run(async () => {
-        try {
-          await call('question.setMastery', { id, mastery: next })
-          setItems(prev => prev.map(item => (item.id === id ? { ...item, mastery: next } : item)))
-          await refresh()
-        } catch (e) { notify({ tone: 'error', text: messageOf(e) }) }
-      })
+      const recommend = data.recommend
+      const presets = data.presets
+      const mine = data.mine
+      const resume = recommend?.resume ?? null
+      const recommendations = recommend?.recommendations ?? []
+      const recentBank = presets?.recent ? (presets.banks ?? []).find(bank => bank.id === presets.recent.bankId) ?? null : null
 
-      const selectedBanks = (presets.banks ?? []).filter(info => info.selected)
-      const totalBanks = (presets.banks ?? []).length
-      const grouped = (presets.groups ?? []).map(group => ({ group, banks: (presets.banks ?? []).filter(info => info.group === group) }))
-      const counts = meta.counts ?? { total: 0, preset: 0, mine: 0 }
+      const resumeCard = resume
+        ? h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-card-top' },
+            h('div', { className: 'ivw-card-title' }, t('question.resumeTitle')),
+            h('span', { className: 'ivw-spacer' }),
+            h(Button, { small: true, onClick: () => openTab('resume') }, t('question.changeResume'))),
+          h('div', null, resume.title || resume.id),
+          h('div', { className: 'ivw-tags' },
+            resume.years ? h('span', { className: 'ivw-tag' }, resume.years) : null,
+            resume.role ? h('span', { className: 'ivw-tag' }, resume.role) : null,
+            (resume.stack ?? []).map(tag => h('span', { key: tag, className: 'ivw-tag' }, tag))))
+        : h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-card-top' },
+            h('div', { className: 'ivw-card-title' }, t('question.noResumeTitle')),
+            h('span', { className: 'ivw-spacer' }),
+            h(Button, { small: true, tone: 'primary', onClick: () => openTab('resume') }, t('question.goResume'))),
+          h('div', { className: 'ivw-hint' }, t('question.noResumeDesc')))
+
+      const continueCard = recentBank
+        ? h('div', { className: 'ivw-card' },
+          h('div', { className: 'ivw-card-top' },
+            h('div', { className: 'ivw-card-title' }, `${t('question.continue')}：${recentBank.title}`),
+            h('span', { className: 'ivw-spacer' }),
+            h(Button, {
+              small: true, tone: 'primary',
+              onClick: () => openBank(recentBank.id, { section: presets.recent.section || '', expandedId: presets.recent.questionId || '' }),
+            }, t('question.continueBtn'))),
+          h('div', { className: 'ivw-hint' }, t('question.continueHint', { question: presets.recent.questionId || '—' })))
+        : null
+
+      const recSection = h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-section-head' },
+          h('div', { className: 'ivw-section-title' }, t('question.recTitle')),
+          h('span', { className: 'ivw-hint' }, resume ? t('question.recSub') : '')),
+        recommendations.length === 0
+          ? h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, resume ? t('question.recEmpty') : t('question.noResumeRec')))
+          : h('div', { className: 'ivw-cards' }, recommendations.map(bank => h(CardButton, {
+            key: bank.bankId,
+            onClick: () => openBank(bank.bankId),
+          },
+          h('div', { className: 'ivw-card-top' },
+            h('span', { className: 'ivw-eyebrow' }, bank.group),
+            h('span', { className: 'ivw-tag' }, t('preset.questionCount', { count: bank.questionCount }))),
+          h('div', { className: 'ivw-card-title' }, bank.title),
+          (bank.reasons ?? []).length > 0 ? h('div', { className: 'ivw-tags' }, bank.reasons.map((reason, index) => h('span', { key: index, className: 'ivw-tag' }, reason))) : null,
+          h('div', { className: 'ivw-card-sub' }, bank.inMine > 0 || bank.practiced > 0
+            ? t('question.bankStatsShort', { mine: bank.inMine, practiced: bank.practiced })
+            : t('question.bankOpen'))))))
+
+      const mineSection = mine && mine.total > 0
+        ? h('div', { className: 'ivw-section' },
+          h('div', { className: 'ivw-section-head' },
+            h('div', { className: 'ivw-section-title' }, t('question.myTitle')),
+            h('span', { className: 'ivw-hint' }, `${mine.total}`),
+            h('span', { className: 'ivw-spacer' }),
+            h(Button, { small: true, onClick: () => openMine() }, t('question.viewAll'))),
+          mine.items.map(item => h('button', {
+            key: item.id, type: 'button', className: 'ivw-row',
+            onClick: () => openMine({ mineExpandedId: item.id }),
+          },
+          h('div', { className: 'ivw-row-main' },
+            h('div', { className: 'ivw-row-title' }, item.text),
+            h('div', { className: 'ivw-row-sub' }, [
+              item.preset ? item.preset.bankTitle : t('question.origin' + (item.origin || 'manual').replace(/^./, c => c.toUpperCase())),
+              (item.companies ?? []).join(' / '),
+            ].filter(Boolean).join(' · '))),
+          item.preset ? h(Badge, { tone: ' is-busy' }, t('question.answerLinked')) : null,
+          h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery)))))
+        : null
+
+      const catalog = h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-section-head' },
+          h('div', { className: 'ivw-section-title' }, t('question.catalog')),
+          h('span', { className: 'ivw-hint' }, t('question.catalogSub', { banks: (presets.banks ?? []).length, questions: presets.totalQuestions }))),
+        h('div', { className: 'ivw-catalog' },
+          (presets.groups ?? []).map(group => {
+            const banks = (presets.banks ?? []).filter(bank => bank.group === group)
+            const isOpen = openGroup === group
+            const questions = banks.reduce((sum, bank) => sum + bank.questionCount, 0)
+            return h('div', { key: group, className: 'ivw-catalog-group' },
+              h('button', {
+                type: 'button', className: 'ivw-catalog-row', 'aria-expanded': isOpen,
+                onClick: () => {
+                  const next = isOpen ? '' : group
+                  setOpenGroup(next)
+                  QUESTION_UI.view.groupOpen = next
+                },
+              },
+              h('span', { className: 'ivw-catalog-arrow', 'aria-hidden': true }, isOpen ? '▾' : '▸'),
+              h('span', { className: 'ivw-catalog-title' }, group),
+              h('span', { className: 'ivw-spacer' }),
+              h('span', { className: 'ivw-hint' }, `${banks.length} 个题库 · ${questions} 题`)),
+              isOpen ? h('div', { className: 'ivw-catalog-banks' }, banks.map(bank => h('button', {
+                key: bank.id, type: 'button', className: 'ivw-row',
+                onClick: () => openBank(bank.id),
+              },
+              h('div', { className: 'ivw-row-main' }, h('div', { className: 'ivw-row-title' }, bank.title)),
+              bank.inMine > 0 ? h('span', { className: 'ivw-hint' }, t('question.bankMine', { count: bank.inMine })) : null,
+              h('span', { className: 'ivw-hint' }, t('question.bankCount', { count: bank.questionCount }))))) : null)
+          })))
+
+      return h('div', { className: 'ivw-section' }, searchBar, resumeCard, continueCard, recSection, mineSection, catalog)
+    }
+
+    function SearchView({ view, patchView, openBank, openMine, goHome }) {
+      const query = view.searchQuery || ''
+      const [input, setInput] = useState(query)
+      const [state, setState] = useState({ loading: true, error: null, mine: [], mineTotal: 0, preset: [], presetTotal: 0, truncated: false })
+      const ticket = useRef(0)
+      const search = useCallback(async () => {
+        const mine = ++ticket.current
+        setState(prev => ({ ...prev, loading: true, error: null }))
+        try {
+          const [mineResult, presetResult] = await Promise.all([
+            call('question.list', { query, limit: 20, offset: 0 }),
+            call('preset.search', { query, limit: 20, offset: 0 }),
+          ])
+          if (mine !== ticket.current) return
+          const mineIds = new Set(mineResult.items.map(item => item.id))
+          setState({
+            loading: false, error: null,
+            mine: mineResult.items, mineTotal: mineResult.total,
+            preset: presetResult.items.filter(item => !(item.inMine && item.recordId !== null && mineIds.has(item.recordId))),
+            presetTotal: presetResult.total,
+            truncated: presetResult.truncated, presetOffset: presetResult.items.length,
+          })
+        } catch (error) {
+          if (mine === ticket.current) setState(prev => ({ ...prev, loading: false, error: messageOf(error) }))
+        }
+      }, [query])
+      useEffect(() => { setInput(query); void search() }, [query, search])
+      const loadMore = async () => {
+        const mine = ++ticket.current
+        try {
+          const result = await call('preset.search', { query, limit: 20, offset: state.presetOffset ?? 20 })
+          if (mine !== ticket.current) return
+          setState(prev => {
+            const mineIds = new Set(prev.mine.map(item => item.id))
+            const fresh = result.items.filter(item => !(item.inMine && item.recordId !== null && mineIds.has(item.recordId)))
+            return { ...prev, preset: [...prev.preset, ...fresh], truncated: result.truncated, presetOffset: (prev.presetOffset ?? 0) + result.items.length }
+          })
+        } catch (error) {
+          setState(prev => ({ ...prev, error: messageOf(error) }))
+        }
+      }
+      const submit = () => {
+        const text = input.trim()
+        if (text !== '' && text !== query) patchView({ mode: 'search', searchQuery: text })
+      }
+      const bar = h('div', { className: 'ivw-tab-actions' },
+        h(Button, { small: true, onClick: goHome }, t('question.bankBack')),
+        h('input', {
+          className: 'ivw-input', style: { flex: 1, minWidth: 160 }, type: 'search', value: input,
+          placeholder: t('question.searchPlaceholder'), 'aria-label': t('question.searchPlaceholder'),
+          onChange: event => setInput(event.target.value),
+          onKeyDown: event => { if (event.key === 'Enter') submit() },
+        }),
+        h(Button, { small: true, tone: 'primary', disabled: input.trim() === '', onClick: submit }, t('action.search')))
+      if (state.loading && state.mine.length === 0 && state.preset.length === 0) return h('div', { className: 'ivw-section' }, bar, h(Empty, null, t('question.searchLoading')))
+      if (state.error !== null && state.mine.length === 0 && state.preset.length === 0) {
+        return h('div', { className: 'ivw-section' }, bar,
+          h('div', { className: 'ivw-notice is-error', role: 'alert' },
+            h('span', { className: 'ivw-notice-text' }, t('question.loadFailed', { message: state.error })),
+            h(Button, { small: true, onClick: () => { void search() } }, t('question.retry'))))
+      }
+      const none = state.mine.length === 0 && state.preset.length === 0
+      const mineRows = state.mine.map(item => h('button', {
+        key: item.id,
+        type: 'button',
+        className: 'ivw-row',
+        onClick: () => openMine({ mineQuery: query, mineExpandedId: item.id }),
+      },
+      h('div', { className: 'ivw-row-main' },
+        h('div', { className: 'ivw-row-title' }, item.text),
+        h('div', { className: 'ivw-row-sub' }, [item.preset ? item.preset.bankTitle : null, item.category].filter(Boolean).join(' · '))),
+      item.preset ? h(Badge, { tone: ' is-busy' }, t('question.answerLinked')) : null,
+      h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery))))
+
+      const presetRows = state.preset.map(item => h('button', {
+        key: `${item.bankId}:${item.questionId}`,
+        type: 'button',
+        className: 'ivw-row',
+        onClick: () => openBank(item.bankId, { bankQuery: item.question, expandedId: item.questionId }),
+      },
+      h('div', { className: 'ivw-row-main' },
+        h('div', { className: 'ivw-row-title' }, item.question),
+        h('div', { className: 'ivw-row-sub' }, `${item.bankTitle} · ${item.section}`),
+        item.excerpt ? h('div', { className: 'ivw-row-sub', style: { whiteSpace: 'normal' } }, item.excerpt) : null),
+      h(Badge, { tone: '' }, t('mastery.' + item.mastery))))
+
+      const mineBlock = state.mine.length > 0
+        ? h('div', { className: 'ivw-section' },
+          h('div', { className: 'ivw-section-head' },
+            h('div', { className: 'ivw-section-title' }, `${t('question.searchMine')} ${state.mineTotal}`),
+            h('span', { className: 'ivw-spacer' }),
+            state.mineTotal > state.mine.length
+              ? h(Button, { small: true, onClick: () => openMine({ mineQuery: query }) }, t('question.searchAllMine'))
+              : null),
+          mineRows)
+        : null
+
+      const presetBlock = state.preset.length > 0
+        ? h('div', { className: 'ivw-section' },
+          h('div', { className: 'ivw-section-head' },
+            h('div', { className: 'ivw-section-title' }, `${t('question.searchPreset')} ${state.presetTotal}`)),
+          presetRows)
+        : null
+
+      const moreBlock = state.truncated
+        ? h('div', { className: 'ivw-actions' }, h(Button, { onClick: () => { void loadMore() } }, t('action.loadMore')))
+        : null
 
       return h('div', { className: 'ivw-section' },
-        h('div', { className: 'ivw-toolbar' },
-          h(Button, { tone: showPresets ? 'primary' : undefined, onClick: () => setShowPresets(open => !open) },
-            `${t('preset.button')} ${presets.selectedCount ?? 0}/${totalBanks}`),
-          h('span', { className: 'ivw-hint' }, t('preset.mine', { mine: counts.mine, preset: counts.preset })),
-          h('span', { className: 'ivw-toolbar-count' }, t('preset.source'))),
-        showPresets ? h('div', { className: 'ivw-card ivw-preset-panel' },
+        bar,
+        h('div', { className: 'ivw-hint' }, t('question.searchTitle', { query })),
+        none ? h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('question.searchNoResult'))) : null,
+        mineBlock,
+        presetBlock,
+        moreBlock)
+    }
+
+    function BankView({ view, patchView, notify, refresh, send, busy, run, goHome }) {
+      const { bankId, section, bankMastery, bankQuery, expandedId } = view
+      const [list, setList] = useState({
+        loading: true, error: null, bank: null, sections: [], items: [], total: 0, allTotal: 0, truncated: false,
+        masteryCounts: { weak: 0, ok: 0, strong: 0 }, inMineCount: 0, practicedCount: 0, realCount: 0,
+      })
+      const [queryInput, setQueryInput] = useState(bankQuery || '')
+      const [answer, setAnswer] = useState({ id: null, loading: false, error: null, data: null })
+      const [localBusy, setLocalBusy] = useState('')
+      const ticket = useRef(0)
+      const answerTicket = useRef(0)
+
+      useEffect(() => { setQueryInput(bankQuery || '') }, [bankQuery])
+
+      useEffect(() => {
+        const value = queryInput.trim()
+        if (value === (bankQuery || '')) return undefined
+        const timer = setTimeout(() => { patchView({ bankQuery: value, expandedId: '' }) }, 250)
+        return () => clearTimeout(timer)
+      }, [queryInput, bankQuery, patchView])
+
+      const fetchPage = useCallback(async (offset, append) => {
+        const mine = ++ticket.current
+        setList(prev => ({ ...prev, loading: true, error: null }))
+        try {
+          const result = await call('preset.questions', { bankId, section, mastery: bankMastery, query: bankQuery, offset, limit: QUESTION_PAGE })
+          if (mine !== ticket.current) return
+          setList(prev => ({
+            loading: false, error: null, bank: result.bank, sections: result.sections,
+            items: append ? [...prev.items, ...result.items] : result.items,
+            total: result.total, allTotal: result.allTotal, truncated: result.truncated,
+            masteryCounts: result.masteryCounts, inMineCount: result.inMineCount,
+            practicedCount: result.practicedCount, realCount: result.realCount,
+          }))
+        } catch (error) {
+          if (mine === ticket.current) setList(prev => ({ ...prev, loading: false, error: messageOf(error) }))
+        }
+      }, [bankId, section, bankMastery, bankQuery])
+
+      useEffect(() => {
+        setList(prev => ({ ...prev, items: [], loading: true, error: null }))
+        void fetchPage(0, false)
+      }, [fetchPage])
+
+      useEffect(() => {
+        const mine = ++answerTicket.current
+        if (!expandedId) { setAnswer({ id: null, loading: false, error: null, data: null }); return undefined }
+        const cached = ANSWER_CACHE.get(answerKey(bankId, expandedId))
+        if (cached) {
+          setAnswer({ id: expandedId, loading: false, error: null, data: cached })
+        } else {
+          setAnswer({ id: expandedId, loading: true, error: null, data: null })
+          loadPresetAnswer(bankId, expandedId).then(
+            data => { if (mine === answerTicket.current) setAnswer({ id: expandedId, loading: false, error: null, data }) },
+            error => { if (mine === answerTicket.current) setAnswer({ id: expandedId, loading: false, error: messageOf(error), data: null }) },
+          )
+        }
+        const item = list.items.find(entry => entry.id === expandedId)
+        call('preset.visit', { bankId, section: item?.section ?? section ?? '', questionId: expandedId }).catch(() => {})
+        return undefined
+      }, [expandedId, bankId, section])
+
+      const applyItemPatch = (id, patch) => {
+        setList(prev => {
+          const before = prev.items.find(item => item.id === id)
+          const items = prev.items.map(item => (item.id === id ? { ...item, ...patch } : item))
+          const counts = { ...prev.masteryCounts }
+          if (before && patch.mastery && patch.mastery !== before.mastery) {
+            counts[before.mastery] = Math.max(0, (counts[before.mastery] ?? 0) - 1)
+            counts[patch.mastery] = (counts[patch.mastery] ?? 0) + 1
+          }
+          const mineDelta = before && patch.inMine !== undefined ? (patch.inMine ? 1 : 0) - (before.inMine ? 1 : 0) : 0
+          return { ...prev, items, masteryCounts: counts, inMineCount: Math.max(0, prev.inMineCount + mineDelta) }
+        })
+      }
+      const patchAnswerState = patch => {
+        setAnswer(prev => (prev.data ? { ...prev, data: { ...prev.data, ...patch } } : prev))
+        patchAnswerCache(bankId, expandedId, patch)
+      }
+
+      const mark = async (item, mastery) => {
+        if (localBusy !== '') return
+        setLocalBusy(item.id)
+        try {
+          const result = await call('preset.mark', { bankId, questionId: item.id, mastery })
+          applyItemPatch(item.id, { mastery: result.record.mastery, inMine: true, recordId: result.record.id })
+          patchAnswerState({ mastery: result.record.mastery, inMine: true, recordId: result.record.id })
+          notify({ tone: 'success', text: t('question.markedNotice', { mastery: t('mastery.' + mastery) }) })
+          await refresh()
+          if (bankMastery !== '' && mastery !== bankMastery) {
+            patchView({ expandedId: '' })
+            notify({ tone: 'info', text: t('question.leftFilter', { mastery: t('mastery.' + mastery) }) })
+            void fetchPage(0, false)
+          }
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setLocalBusy('') }
+      }
+
+      const supplement = async item => {
+        if (localBusy !== '') return
+        setLocalBusy(item.id)
+        try {
+          const result = await call('preset.supplement', { bankId, questionId: item.id })
+          applyItemPatch(item.id, { inMine: true, recordId: result.record.id, mastery: result.record.mastery })
+          patchAnswerState({ inMine: true, recordId: result.record.id, mastery: result.record.mastery })
+          notify({ tone: 'success', text: t('question.supplementedNotice') })
+          await refresh()
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setLocalBusy('') }
+      }
+
+      const removeFromMine = async item => {
+        if (localBusy !== '' || !item.recordId) return
+        setLocalBusy(item.id)
+        try {
+          const result = await call('preset.unlink', { questionId: item.recordId })
+          applyItemPatch(item.id, { inMine: false, recordId: null })
+          patchAnswerState({ inMine: false, recordId: null })
+          notify({ tone: 'success', text: t(result.removed ? 'question.removedNotice' : 'question.unlinkedNotice') })
+          await refresh()
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setLocalBusy('') }
+      }
+
+      const drill = async item => {
+        if (localBusy !== '') return
+        setLocalBusy(item.id)
+        try {
+          if (!item.inMine) {
+            const result = await call('preset.supplement', { bankId, questionId: item.id })
+            applyItemPatch(item.id, { inMine: true, recordId: result.record.id, mastery: result.record.mastery })
+            patchAnswerState({ inMine: true, recordId: result.record.id, mastery: result.record.mastery })
+            await refresh()
+          }
+          await run(() => send(`/weakness-drill ${item.question.slice(0, 80)}`))
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setLocalBusy('') }
+      }
+
+      const back = () => {
+        patchView({ mode: 'home', bankId: '', section: '', bankMastery: '', bankQuery: '', expandedId: '' })
+      }
+
+      if (list.bank === null && list.loading) return h('div', { className: 'ivw-section' }, h(Empty, null, t('state.loading')))
+      if (list.bank === null && list.error !== null) {
+        return h('div', { className: 'ivw-section' },
+          h('div', { className: 'ivw-tab-actions' }, h(Button, { small: true, onClick: back }, t('question.bankBack'))),
+          h('div', { className: 'ivw-notice is-error', role: 'alert' },
+            h('span', { className: 'ivw-notice-text' }, t('question.loadFailed', { message: list.error })),
+            h(Button, { small: true, onClick: () => { void fetchPage(0, false) } }, t('question.retry'))))
+      }
+      const bank = list.bank
+      const counts = list.masteryCounts ?? { weak: 0, ok: 0, strong: 0 }
+      const hasFilter = section !== '' || bankMastery !== '' || bankQuery !== ''
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-tab-actions' },
+          h(Button, { small: true, onClick: back }, t('question.bankBack')),
+          h('span', { className: 'ivw-spacer' }),
+          h('span', { className: 'ivw-hint' }, bank.group)),
+        h('div', { className: 'ivw-card' },
           h('div', { className: 'ivw-card-top' },
-            h('div', { className: 'ivw-card-title' }, t('preset.title')),
+            h('div', { className: 'ivw-card-title' }, bank.title),
             h('span', { className: 'ivw-spacer' }),
-            h(Button, { small: true, disabled: presetBusy || (presets.selectedCount ?? 0) === totalBanks, onClick: () => { void setAllBanks(true) } }, t('preset.selectAll')),
-            h(Button, { small: true, disabled: presetBusy || (presets.selectedCount ?? 0) === 0, onClick: () => { void setAllBanks(false) } }, t('preset.clearAll'))),
-          h('div', { className: 'ivw-hint' }, t('preset.desc')),
-          h('div', { className: 'ivw-preset-tools' },
-            h('span', { className: 'ivw-hint' }, t('preset.selected', { selected: presets.selectedCount ?? 0, total: totalBanks })),
-            presetBusy ? h('span', { className: 'ivw-hint' }, t('preset.working')) : null),
-          grouped.map(({ group, banks }) => h('div', { key: group, className: 'ivw-preset-group' },
-            h('div', { className: 'ivw-preset-group-title' }, group),
-            banks.map(info => h('label', { key: info.id, className: 'ivw-preset-bank' },
-              h('input', {
-                type: 'checkbox', checked: info.selected === true, disabled: presetBusy,
-                onChange: () => { void toggleBank(info) },
-              }),
-              h('span', { className: 'ivw-preset-bank-title' }, info.title),
-              h('span', { className: 'ivw-hint' }, t('preset.questionCount', { count: info.questionCount }))))))) : null,
+            h('span', { className: 'ivw-tag' }, t('preset.questionCount', { count: bank.questionCount }))),
+          h('div', { className: 'ivw-hint' }, t('question.bankProgress', {
+            mine: list.inMineCount, practiced: list.practicedCount, real: list.realCount, total: list.allTotal,
+          })),
+          h(Progress, { percent: list.allTotal > 0 ? Math.round((list.practicedCount / list.allTotal) * 100) : 0 })),
         h('div', { className: 'ivw-toolbar' },
-          h(Segmented, { value: source, onChange: setSource, options: [
-            { value: '', label: t('question.sourceAll') },
-            { value: 'preset', label: t('question.sourcePreset') },
-            { value: 'mine', label: t('question.sourceMine') },
-          ] }),
-          h(Segmented, { value: mastery, onChange: setMastery, options: [
-            { value: '', label: t('question.allMastery') },
-            { value: 'weak', label: t('mastery.weak') },
-            { value: 'ok', label: t('mastery.ok') },
-            { value: 'strong', label: t('mastery.strong') },
-          ] }),
-          h('select', { className: 'ivw-select ivw-select-inline', value: category, onChange: e => setCategory(e.target.value), 'aria-label': t('question.allCategories') },
-            h('option', { value: '' }, t('question.allCategories')),
-            (meta.allCategories ?? []).map(v => h('option', { key: v, value: v }, v))),
-          selectedBanks.length > 0 ? h('select', { className: 'ivw-select ivw-select-inline', value: bank, onChange: e => setBank(e.target.value), 'aria-label': t('question.allBanks') },
-            h('option', { value: '' }, t('question.allBanks')),
-            selectedBanks.map(info => h('option', { key: info.id, value: info.id }, `${info.title}（${info.questionCount}）`))) : null,
-          h('input', { className: 'ivw-input', style: { width: 160 }, type: 'search', value: query, placeholder: t('tab.question'), onChange: e => setQuery(e.target.value) }),
-          h('span', { className: 'ivw-toolbar-count' }, `${items.length} / ${meta.total}`)),
-        items.length === 0 ? h(Empty, null, loading ? t('state.loading') : t('question.empty'))
-          : items.map(item => {
-            const answer = item.referenceAnswer || item.outline || ''
-            const isOpen = expanded[item.id] === true
-            return h('div', { key: item.id, className: 'ivw-card' },
-              h('div', { className: 'ivw-card-top' },
-                h('span', { className: 'ivw-eyebrow' }, [item.preset ? item.preset.bankTitle : null, item.category, ...(item.companies ?? []).slice(0, 2)].filter(Boolean).join(' · ') || t('kind.mock')),
-                item.preset ? h(Badge, { tone: ' is-busy' }, t('kind.preset')) : null,
-                h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery))),
-              h('div', { className: 'ivw-card-title', style: { whiteSpace: 'normal' } }, item.text),
-              h('div', { className: 'ivw-meta' },
-                (item.askedCount ?? 0) > 0 ? h('span', null, t('question.asked', { count: item.askedCount })) : null,
-                (item.sourceRefs ?? []).slice(0, 3).map((ref, index) => h('span', { key: index }, ref.company || ref.interviewId))),
-              answer ? h('div', null,
-                h('button', { type: 'button', className: 'ivw-link', onClick: () => setExpanded(prev => ({ ...prev, [item.id]: !prev[item.id] })) },
-                  isOpen ? t('question.collapse') : (item.referenceAnswer ? t('question.showAnswer') : t('question.expand'))),
-                isOpen ? h('div', { className: 'ivw-doc', style: { marginTop: 6 } }, h(Markdown, { text: answer })) : null) : null,
-              h('div', { className: 'ivw-actions' },
-                h(Segmented, { value: item.mastery, onChange: next => setQuestionMastery(item.id, next), options: ['weak', 'ok', 'strong'].map(v => ({ value: v, label: t('mastery.' + v) })) }),
-                h('span', { className: 'ivw-spacer' }),
-                h(Button, { small: true, disabled: busy || presetBusy, onClick: () => { void run(() => send(`/weakness-drill ${item.text.slice(0, 60)}`)) } }, t('action.drill'))))
+          h(Segmented, {
+            value: bankMastery,
+            onChange: value => patchView({ bankMastery: value, expandedId: '' }),
+            options: [
+              { value: '', label: t('question.allMastery') },
+              { value: 'weak', label: `${t('mastery.weak')} ${counts.weak ?? 0}` },
+              { value: 'ok', label: `${t('mastery.ok')} ${counts.ok ?? 0}` },
+              { value: 'strong', label: `${t('mastery.strong')} ${counts.strong ?? 0}` },
+            ],
           }),
-        truncated ? h('div', { className: 'ivw-actions' },
-          h(Button, { disabled: loading, onClick: () => { void loadQuestions(items.length, true) } }, loading ? t('state.loading') : t('action.loadMore')),
-          h('span', { className: 'ivw-hint' }, `${items.length} / ${meta.total}`)) : null)
+          h('input', {
+            className: 'ivw-input', style: { width: 170 }, type: 'search', value: queryInput,
+            placeholder: t('question.bankSearch'), 'aria-label': t('question.bankSearch'),
+            onChange: event => setQueryInput(event.target.value),
+          })),
+        h('div', { className: 'ivw-chips' },
+          h('button', {
+            type: 'button', className: 'ivw-chip' + (section === '' ? ' is-active' : ''),
+            onClick: () => patchView({ section: '', expandedId: '' }),
+          }, `${t('question.bankAll')} ${list.allTotal}`),
+          (list.sections ?? []).map(sec => h('button', {
+            key: sec.id, type: 'button', className: 'ivw-chip' + (section === sec.id ? ' is-active' : ''),
+            onClick: () => patchView({ section: section === sec.id ? '' : sec.id, expandedId: '' }),
+          }, `${sec.title} ${sec.count}`))),
+        list.error !== null ? h('div', { className: 'ivw-notice is-error', role: 'alert' },
+          h('span', { className: 'ivw-notice-text' }, t('question.loadFailed', { message: list.error })),
+          h(Button, { small: true, onClick: () => { void fetchPage(0, false) } }, t('question.retry'))) : null,
+        list.items.length === 0
+          ? h('div', { className: 'ivw-card' },
+            h('div', { className: 'ivw-hint' }, list.loading ? t('state.loading') : t('question.bankEmpty')),
+            hasFilter ? h(Button, { small: true, style: { alignSelf: 'flex-start' }, onClick: () => { setQueryInput(''); patchView({ section: '', bankMastery: '', bankQuery: '', expandedId: '' }) } }, t('question.clearFilter')) : null)
+          : list.items.map(item => {
+            const isOpen = expandedId === item.id
+            const answerData = answer.id === item.id ? answer.data : null
+            return h('div', { key: item.id, className: 'ivw-card' + (isOpen ? ' is-open' : '') },
+              h('button', {
+                type: 'button', className: 'ivw-qrow', 'aria-expanded': isOpen,
+                onClick: () => patchView({ expandedId: isOpen ? '' : item.id }),
+              },
+              h('span', { className: 'ivw-qnum' }, `#${item.number}`),
+              h('span', { className: 'ivw-qtext' }, item.question),
+              item.inMine ? h('span', { className: 'ivw-tag' }, t('question.supplementedShort')) : null,
+              item.hasRealEvidence ? h('span', { className: 'ivw-tag' }, t('question.askedShort', { count: item.askedCount })) : null,
+              h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery)),
+              h('span', { className: 'ivw-toggle', 'aria-hidden': true }, isOpen ? '▾' : '▸')),
+              isOpen ? h('div', { className: 'ivw-answer' },
+                answer.id === item.id && answer.loading ? h('div', { className: 'ivw-hint' }, t('question.answerLoading'))
+                  : answer.id === item.id && answer.error ? h('div', { className: 'ivw-notice is-error', role: 'alert' },
+                    h('span', { className: 'ivw-notice-text' }, t('question.answerFailed', { message: answer.error })),
+                    h(Button, { small: true, onClick: () => { ANSWER_CACHE.delete(answerKey(bankId, item.id)); patchView({ expandedId: '' }); setTimeout(() => patchView({ expandedId: item.id }), 0) } }, t('question.retry')))
+                    : answerData ? h('div', { className: 'ivw-section', style: { gap: 8 } },
+                      h('div', { className: 'ivw-hint' }, t('question.referenceFrom', { bank: bank.title })),
+                      h(Markdown, { text: answerData.answer ?? '' }),
+                      answerData.outline ? h('div', null,
+                        h('div', { className: 'ivw-hint' }, t('question.myOutline')),
+                        h('div', { className: 'ivw-quote' }, answerData.outline)) : null,
+                      h('div', { className: 'ivw-actions' },
+                        h(Segmented, {
+                          value: item.mastery,
+                          onChange: next => { void mark(item, next) },
+                          options: ['weak', 'ok', 'strong'].map(value => ({ value, label: t('mastery.' + value) })),
+                        }),
+                        h('span', { className: 'ivw-spacer' }),
+                        item.inMine ? h('span', { className: 'ivw-hint' }, t('question.supplemented')) : h(Button, { small: true, disabled: localBusy === item.id, onClick: () => { void supplement(item) } }, t('question.supplement')),
+                        item.inMine ? h(Button, { small: true, disabled: localBusy === item.id, onClick: () => { void removeFromMine(item) } }, t('question.removeMine')) : null,
+                        h(Button, { small: true, tone: 'primary', disabled: localBusy === item.id, onClick: () => { void drill(item) } }, localBusy === item.id ? t('preset.working') : t('question.drill'))))
+                    : h('div', { className: 'ivw-hint' }, t('question.answerLoading'))) : null)
+          }),
+        list.truncated ? h('div', { className: 'ivw-actions' },
+          h(Button, { disabled: list.loading, onClick: () => { void fetchPage(list.items.length, true) } }, list.loading ? t('state.loading') : t('action.loadMore')),
+          h('span', { className: 'ivw-hint' }, `${list.items.length} / ${list.total}`)) : null)
+    }
+
+    function MineView({ view, patchView, notify, refresh, send, busy, run, goHome, openBank }) {
+      const [input, setInput] = useState(view.mineQuery || '')
+      const [list, setList] = useState({ loading: true, error: null, items: [], total: 0, truncated: false })
+      const [expanded, setExpanded] = useState(view.mineExpandedId || '')
+      const [answers, setAnswers] = useState({})
+      const [similar, setSimilar] = useState({})
+      const [localBusy, setLocalBusy] = useState('')
+      const ticket = useRef(0)
+
+      useEffect(() => {
+        const value = input.trim()
+        if (value === (view.mineQuery || '')) return undefined
+        const timer = setTimeout(() => { patchView({ mineQuery: value, mineExpandedId: '' }); setExpanded('') }, 250)
+        return () => clearTimeout(timer)
+      }, [input, view.mineQuery, patchView])
+
+      const fetchPage = useCallback(async (offset, append) => {
+        const mine = ++ticket.current
+        setList(prev => ({ ...prev, loading: true, error: null }))
+        try {
+          const result = await call('question.list', { mastery: view.mineMastery, query: view.mineQuery, offset, limit: QUESTION_PAGE })
+          if (mine !== ticket.current) return
+          setList(prev => ({
+            loading: false, error: null,
+            items: append ? [...prev.items, ...result.items] : result.items,
+            total: result.total, truncated: result.truncated,
+          }))
+        } catch (error) {
+          if (mine === ticket.current) setList(prev => ({ ...prev, loading: false, error: messageOf(error) }))
+        }
+      }, [view.mineMastery, view.mineQuery])
+
+      useEffect(() => {
+        setList(prev => ({ ...prev, items: [], loading: true, error: null }))
+        void fetchPage(0, false)
+      }, [fetchPage])
+
+      const patchItem = (id, patch) => setList(prev => ({ ...prev, items: prev.items.map(item => (item.id === id ? { ...item, ...patch } : item)) }))
+
+      const setMastery = async (item, mastery) => {
+        setLocalBusy(item.id)
+        try {
+          await call('question.setMastery', { id: item.id, mastery })
+          patchItem(item.id, { mastery })
+          await refresh()
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setLocalBusy('') }
+      }
+
+      const toggleReference = async item => {
+        const state = answers[item.id]
+        if (state && !state.error) {
+          setAnswers(prev => ({ ...prev, [item.id]: undefined }))
+          return
+        }
+        if (!item.preset) return
+        setAnswers(prev => ({ ...prev, [item.id]: { loading: true } }))
+        try {
+          const data = await loadPresetAnswer(item.preset.bankId, item.preset.questionId)
+          setAnswers(prev => ({ ...prev, [item.id]: { data } }))
+        } catch (error) {
+          setAnswers(prev => ({ ...prev, [item.id]: { error: messageOf(error) } }))
+        }
+      }
+
+      const findSimilar = async item => {
+        setSimilar(prev => ({ ...prev, [item.id]: { loading: true } }))
+        try {
+          const result = await call('preset.match', { questionId: item.id })
+          setSimilar(prev => ({ ...prev, [item.id]: { suggestions: result.suggestions ?? [] } }))
+        } catch (error) {
+          setSimilar(prev => ({ ...prev, [item.id]: { error: messageOf(error) } }))
+        }
+      }
+
+      const merge = async (item, suggestion) => {
+        setLocalBusy(item.id)
+        try {
+          await call('preset.link', { questionId: item.id, bankId: suggestion.bankId, presetQuestionId: suggestion.questionId })
+          setSimilar(prev => ({ ...prev, [item.id]: undefined }))
+          notify({ tone: 'success', text: t('question.mergedNotice', { title: suggestion.bankTitle }) })
+          await fetchPage(0, false)
+          await refresh()
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setLocalBusy('') }
+      }
+
+      const ignore = async (item, suggestion) => {
+        try {
+          await call('preset.ignore', { questionId: item.id, bankId: suggestion.bankId, presetQuestionId: suggestion.questionId })
+          setSimilar(prev => {
+            const current = prev[item.id]?.suggestions ?? []
+            return { ...prev, [item.id]: { suggestions: current.filter(entry => !(entry.bankId === suggestion.bankId && entry.questionId === suggestion.questionId)) } }
+          })
+          notify({ tone: 'info', text: t('question.ignoredNotice') })
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      }
+
+      const unlink = async item => {
+        setLocalBusy(item.id)
+        try {
+          const result = await call('preset.unlink', { questionId: item.id })
+          notify({ tone: 'success', text: t(result.removed ? 'question.removedNotice' : 'question.unlinkedNotice') })
+          await fetchPage(0, false)
+          await refresh()
+        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setLocalBusy('') }
+      }
+
+      const back = () => {
+        setInput('')
+        patchView({ mode: 'home', mineQuery: '', mineMastery: '', mineExpandedId: '' })
+      }
+
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-tab-actions' },
+          h(Button, { small: true, onClick: back }, t('question.bankBack')),
+          h('span', { className: 'ivw-spacer' }),
+          h('span', { className: 'ivw-hint' }, `${list.total}`)),
+        h('div', { className: 'ivw-toolbar' },
+          h(Segmented, {
+            value: view.mineMastery,
+            onChange: value => { patchView({ mineMastery: value, mineExpandedId: '' }); setExpanded('') },
+            options: [
+              { value: '', label: t('question.allMastery') },
+              { value: 'weak', label: t('mastery.weak') },
+              { value: 'ok', label: t('mastery.ok') },
+              { value: 'strong', label: t('mastery.strong') },
+            ],
+          }),
+          h('input', {
+            className: 'ivw-input', style: { width: 170 }, type: 'search', value: input,
+            placeholder: t('question.mineSearch'), 'aria-label': t('question.mineSearch'),
+            onChange: event => setInput(event.target.value),
+          })),
+        list.error !== null ? h('div', { className: 'ivw-notice is-error', role: 'alert' },
+          h('span', { className: 'ivw-notice-text' }, t('question.loadFailed', { message: list.error })),
+          h(Button, { small: true, onClick: () => { void fetchPage(0, false) } }, t('question.retry'))) : null,
+        list.items.length === 0
+          ? h('div', { className: 'ivw-card' },
+            h('div', { className: 'ivw-hint' }, list.loading ? t('state.loading') : t('question.myEmpty')),
+            list.loading ? null : h(Button, { small: true, style: { alignSelf: 'flex-start' }, onClick: back }, t('question.browsePresets')))
+          : list.items.map(item => {
+            const isOpen = expanded === item.id
+            const answerState = answers[item.id]
+            const similarState = similar[item.id]
+            return h('div', { key: item.id, className: 'ivw-card' + (isOpen ? ' is-open' : '') },
+              h('button', {
+                type: 'button', className: 'ivw-qrow', 'aria-expanded': isOpen,
+                onClick: () => { const next = isOpen ? '' : item.id; setExpanded(next); patchView({ mineExpandedId: next }) },
+              },
+              h('span', { className: 'ivw-qtext' }, item.text),
+              (item.askedCount ?? 0) > 0 ? h('span', { className: 'ivw-tag' }, t('question.askedShort', { count: item.askedCount })) : null,
+              item.preset ? h('span', { className: 'ivw-tag' }, t('question.answerLinked')) : null,
+              h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery)),
+              h('span', { className: 'ivw-toggle', 'aria-hidden': true }, isOpen ? '▾' : '▸')),
+              isOpen ? h('div', { className: 'ivw-answer' },
+                h('div', { className: 'ivw-tags' },
+                  h('span', { className: 'ivw-tag' }, t('question.origin' + (item.origin || 'manual').replace(/^./, c => c.toUpperCase()))),
+                  (item.companies ?? []).map(company => h('span', { key: company, className: 'ivw-tag' }, company)),
+                  item.preset ? h('span', { className: 'ivw-tag' }, `${item.preset.bankTitle} · ${item.preset.questionId}`) : null),
+                (item.sourceRefs ?? []).length > 0 ? h('div', { className: 'ivw-evidence' },
+                  item.sourceRefs.slice(0, 4).map((ref, index) => h('div', { key: index },
+                    `[${ref.company || ref.interviewId}] ${ref.quote || ''}`))) : null,
+                item.outline ? h('div', null,
+                  h('div', { className: 'ivw-hint' }, t('question.myOutline')),
+                  h('div', { className: 'ivw-quote', style: { whiteSpace: 'normal' } }, h(Markdown, { text: item.outline }))) : null,
+                item.preset ? h('div', { className: 'ivw-section', style: { gap: 6 } },
+                  h('div', { className: 'ivw-tab-actions' },
+                    h(Button, { small: true, onClick: () => { void toggleReference(item) } }, answerState?.data ? t('question.hideReference') : t('question.showAnswer')),
+                    h(Button, { small: true, onClick: () => openBank(item.preset.bankId) }, t('question.openBank', { title: item.preset.bankTitle }))),
+                  answerState?.loading ? h('div', { className: 'ivw-hint' }, t('question.answerLoading')) : null,
+                  answerState?.error ? h('div', { className: 'ivw-hint' }, t('question.answerFailed', { message: answerState.error })) : null,
+                  answerState?.data ? h('div', { className: 'ivw-doc' }, h(Markdown, { text: answerState.data.answer ?? '' })) : null) : h('div', { className: 'ivw-section', style: { gap: 6 } },
+                  h('div', { className: 'ivw-actions' },
+                    h(Button, { small: true, disabled: similarState?.loading === true, onClick: () => { void findSimilar(item) } },
+                      similarState?.loading ? t('question.matchLoading') : t('question.findSimilar'))),
+                  similarState?.error ? h('div', { className: 'ivw-hint' }, similarState.error) : null,
+                  similarState?.suggestions !== undefined
+                    ? (similarState.suggestions.length === 0
+                      ? h('div', { className: 'ivw-hint' }, t('question.matchNone'))
+                      : h('div', { className: 'ivw-section', style: { gap: 6 } },
+                        h('div', { className: 'ivw-hint' }, t('question.matchSuggest')),
+                        similarState.suggestions.map(suggestion => h('div', { key: `${suggestion.bankId}:${suggestion.questionId}`, className: 'ivw-card', style: { padding: 8 } },
+                          h('div', { className: 'ivw-card-title', style: { whiteSpace: 'normal', fontSize: 13 } }, suggestion.question),
+                          h('div', { className: 'ivw-hint' }, `${suggestion.bankTitle} · ${suggestion.section}`),
+                          h('div', { className: 'ivw-actions' },
+                            h(Button, { small: true, tone: 'primary', disabled: localBusy === item.id, onClick: () => { void merge(item, suggestion) } }, t('question.merge')),
+                            h(Button, { small: true, disabled: localBusy === item.id, onClick: () => { void ignore(item, suggestion) } }, t('question.ignore'))))))) : null),
+                h('div', { className: 'ivw-actions' },
+                  h(Segmented, {
+                    value: item.mastery,
+                    onChange: next => { void setMastery(item, next) },
+                    options: ['weak', 'ok', 'strong'].map(value => ({ value, label: t('mastery.' + value) })),
+                  }),
+                  h('span', { className: 'ivw-spacer' }),
+                  item.preset ? h(Button, { small: true, disabled: localBusy === item.id, onClick: () => { void unlink(item) } }, item.origin === 'preset' ? t('question.removeMine') : t('question.unlink')) : null,
+                  h(Button, { small: true, tone: 'primary', disabled: busy, onClick: () => { void run(() => send(`/weakness-drill ${item.text.slice(0, 80)}`)) } }, t('question.drill')))) : null)
+          }),
+        list.truncated ? h('div', { className: 'ivw-actions' },
+          h(Button, { disabled: list.loading, onClick: () => { void fetchPage(list.items.length, true) } }, list.loading ? t('state.loading') : t('action.loadMore')),
+          h('span', { className: 'ivw-hint' }, `${list.items.length} / ${list.total}`)) : null)
     }
 
     // ---- workbench page (main panel) ----
@@ -2074,7 +2747,7 @@ window.__ModuleLoader__.load({
       else if (tab === 'mock') content = h(MockTab, { items: mocks, resumes, jds, sessionId: boundSessionId, send, refresh, notify, openDetail, busy, run })
       else if (tab === 'prep') content = h(PrepTab, { items: preps, jds, sessionId: boundSessionId, send, refresh, notify, openDetail, busy, run })
       else if (tab === 'weakness') content = h(WeaknessTab, { data: weaknesses, sessionId: boundSessionId, send, refresh, notify, busy, run })
-      else if (tab === 'question') content = h(QuestionTab, { data: questions, sessionId: boundSessionId, send, refresh, notify, busy, run })
+      else if (tab === 'question') content = h(QuestionTab, { data: questions, sessionId: boundSessionId, send, refresh, notify, busy, run, openTab })
       else content = h(OverviewTab, { overview, openTab, openDetail, send, sessionId: boundSessionId, refresh })
 
       return h('div', { className: 'ivw-page', role: 'region', 'aria-label': t('panel.title') },
