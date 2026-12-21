@@ -1,0 +1,859 @@
+{
+ "source": "https://www.xiaolincoding.com/interview/",
+ "fetchedAt": "2026-12-21",
+ "groups": [
+  "01｜Java面试篇",
+  "02｜C++面试篇",
+  "03｜Golang面试篇",
+  "04｜Python面试篇",
+  "05｜数据库面试篇",
+  "06｜计算机基础面试篇",
+  "07｜架构设计面试篇",
+  "08｜工具命令面试篇",
+  "09｜测试开发面试篇",
+  "10｜后端进阶面试篇"
+ ],
+ "banks": [
+  {
+   "id": "java",
+   "title": "Java基础面试题",
+   "group": "01｜Java面试篇",
+   "file": "java.json",
+   "questionCount": 79,
+   "charCount": 72340,
+   "sections": [
+    {
+     "title": "概念",
+     "count": 10
+    },
+    {
+     "title": "数据类型",
+     "count": 11
+    },
+    {
+     "title": "面向对象",
+     "count": 14
+    },
+    {
+     "title": "关键字",
+     "count": 2
+    },
+    {
+     "title": "深拷贝和浅拷贝",
+     "count": 2
+    },
+    {
+     "title": "泛型",
+     "count": 1
+    },
+    {
+     "title": "对象",
+     "count": 4
+    },
+    {
+     "title": "反射",
+     "count": 2
+    },
+    {
+     "title": "注解",
+     "count": 3
+    },
+    {
+     "title": "异常",
+     "count": 5
+    },
+    {
+     "title": "object",
+     "count": 5
+    },
+    {
+     "title": "Java 新特性",
+     "count": 6
+    },
+    {
+     "title": "序列化",
+     "count": 3
+    },
+    {
+     "title": "设计模式",
+     "count": 4
+    },
+    {
+     "title": "I/O",
+     "count": 4
+    },
+    {
+     "title": "其他",
+     "count": 3
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/java.html"
+  },
+  {
+   "id": "collections",
+   "title": "Java集合面试题",
+   "group": "01｜Java面试篇",
+   "file": "collections.json",
+   "questionCount": 69,
+   "charCount": 57751,
+   "sections": [
+    {
+     "title": "概念",
+     "count": 7
+    },
+    {
+     "title": "List",
+     "count": 14
+    },
+    {
+     "title": "Set",
+     "count": 6
+    },
+    {
+     "title": "Map",
+     "count": 39
+    },
+    {
+     "title": "Queue",
+     "count": 3
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/collections.html"
+  },
+  {
+   "id": "juc",
+   "title": "Java并发编程面试题",
+   "group": "01｜Java面试篇",
+   "file": "juc.json",
+   "questionCount": 73,
+   "charCount": 89075,
+   "sections": [
+    {
+     "title": "多线程",
+     "count": 20
+    },
+    {
+     "title": "并发安全",
+     "count": 35
+    },
+    {
+     "title": "线程池",
+     "count": 14
+    },
+    {
+     "title": "场景",
+     "count": 4
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/juc.html"
+  },
+  {
+   "id": "jvm",
+   "title": "Java虚拟机面试题",
+   "group": "01｜Java面试篇",
+   "file": "jvm.json",
+   "questionCount": 60,
+   "charCount": 39978,
+   "sections": [
+    {
+     "title": "内存结构",
+     "count": 21
+    },
+    {
+     "title": "类初始化和类加载",
+     "count": 13
+    },
+    {
+     "title": "垃圾回收",
+     "count": 19
+    },
+    {
+     "title": "执行与性能排查",
+     "count": 7
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/jvm.html"
+  },
+  {
+   "id": "spring",
+   "title": "Spring面试题",
+   "group": "01｜Java面试篇",
+   "file": "spring.json",
+   "questionCount": 84,
+   "charCount": 65836,
+   "sections": [
+    {
+     "title": "Spring",
+     "count": 44
+    },
+    {
+     "title": "SpringMVC",
+     "count": 6
+    },
+    {
+     "title": "SpringBoot",
+     "count": 16
+    },
+    {
+     "title": "Mybatis",
+     "count": 10
+    },
+    {
+     "title": "SpringCloud",
+     "count": 8
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/spring.html"
+  },
+  {
+   "id": "cpp",
+   "title": "C++面试题",
+   "group": "02｜C++面试篇",
+   "file": "cpp.json",
+   "questionCount": 112,
+   "charCount": 70516,
+   "sections": [
+    {
+     "title": "C++基础",
+     "count": 41
+    },
+    {
+     "title": "C++编译",
+     "count": 2
+    },
+    {
+     "title": "C++面向对象",
+     "count": 8
+    },
+    {
+     "title": "C++ 类相关",
+     "count": 9
+    },
+    {
+     "title": "C++ 语言特性",
+     "count": 7
+    },
+    {
+     "title": "C++ STL",
+     "count": 9
+    },
+    {
+     "title": "C++智能指针",
+     "count": 7
+    },
+    {
+     "title": "C++内存管理",
+     "count": 18
+    },
+    {
+     "title": "C++新特性",
+     "count": 6
+    },
+    {
+     "title": "C++问题排查",
+     "count": 5
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/cpp.html"
+  },
+  {
+   "id": "golang",
+   "title": "Golang面试题",
+   "group": "03｜Golang面试篇",
+   "file": "golang.json",
+   "questionCount": 113,
+   "charCount": 60021,
+   "sections": [
+    {
+     "title": "1. Go基础面试题",
+     "count": 22
+    },
+    {
+     "title": "2. Slice面试题",
+     "count": 4
+    },
+    {
+     "title": "3. Map面试题",
+     "count": 11
+    },
+    {
+     "title": "4. Channel面试题",
+     "count": 11
+    },
+    {
+     "title": "5. Sync面试题",
+     "count": 13
+    },
+    {
+     "title": "6. Context面试题",
+     "count": 4
+    },
+    {
+     "title": "7. Interface面试题",
+     "count": 5
+    },
+    {
+     "title": "8. 反射面试题",
+     "count": 4
+    },
+    {
+     "title": "9. GMP面试题",
+     "count": 10
+    },
+    {
+     "title": "10. 内存管理面试题",
+     "count": 6
+    },
+    {
+     "title": "11. 垃圾回收面试题",
+     "count": 14
+    },
+    {
+     "title": "12. Go代码面试题",
+     "count": 9
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/golang.html"
+  },
+  {
+   "id": "python",
+   "title": "Python面试题",
+   "group": "04｜Python面试篇",
+   "file": "python.json",
+   "questionCount": 118,
+   "charCount": 47358,
+   "sections": [
+    {
+     "title": "1. Python基础与对象模型面试题",
+     "count": 12
+    },
+    {
+     "title": "2. List、Tuple和字符串面试题",
+     "count": 11
+    },
+    {
+     "title": "3. Dict和Set面试题",
+     "count": 11
+    },
+    {
+     "title": "4. 函数、作用域、闭包和装饰器面试题",
+     "count": 11
+    },
+    {
+     "title": "5. 迭代器和生成器面试题",
+     "count": 8
+    },
+    {
+     "title": "6. 面向对象面试题",
+     "count": 11
+    },
+    {
+     "title": "7. 异常处理与上下文管理面试题",
+     "count": 8
+    },
+    {
+     "title": "8. 模块、类型注解与工程实践面试题",
+     "count": 10
+    },
+    {
+     "title": "9. 多线程、多进程与GIL面试题",
+     "count": 10
+    },
+    {
+     "title": "10. asyncio异步编程面试题",
+     "count": 12
+    },
+    {
+     "title": "11. 内存管理与垃圾回收面试题",
+     "count": 8
+    },
+    {
+     "title": "12. CPython执行原理与性能优化面试题",
+     "count": 6
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/python.html"
+  },
+  {
+   "id": "mysql",
+   "title": "MySQL面试题",
+   "group": "05｜数据库面试篇",
+   "file": "mysql.json",
+   "questionCount": 115,
+   "charCount": 68460,
+   "sections": [
+    {
+     "title": "SQL基础",
+     "count": 21
+    },
+    {
+     "title": "存储引擎",
+     "count": 6
+    },
+    {
+     "title": "索引",
+     "count": 36
+    },
+    {
+     "title": "事务",
+     "count": 16
+    },
+    {
+     "title": "锁",
+     "count": 8
+    },
+    {
+     "title": "日志",
+     "count": 15
+    },
+    {
+     "title": "性能调优",
+     "count": 7
+    },
+    {
+     "title": "架构",
+     "count": 6
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/mysql.html"
+  },
+  {
+   "id": "redis",
+   "title": "Redis面试题",
+   "group": "05｜数据库面试篇",
+   "file": "redis.json",
+   "questionCount": 69,
+   "charCount": 54707,
+   "sections": [
+    {
+     "title": "数据结构",
+     "count": 15
+    },
+    {
+     "title": "线程模型",
+     "count": 4
+    },
+    {
+     "title": "事务",
+     "count": 4
+    },
+    {
+     "title": "日志",
+     "count": 4
+    },
+    {
+     "title": "缓存淘汰和过期删除",
+     "count": 8
+    },
+    {
+     "title": "集群",
+     "count": 8
+    },
+    {
+     "title": "场景",
+     "count": 26
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/redis.html"
+  },
+  {
+   "id": "network",
+   "title": "计算机网络面试题",
+   "group": "06｜计算机基础面试篇",
+   "file": "network.json",
+   "questionCount": 96,
+   "charCount": 53346,
+   "sections": [
+    {
+     "title": "网络模型",
+     "count": 2
+    },
+    {
+     "title": "应用层",
+     "count": 48
+    },
+    {
+     "title": "传输层",
+     "count": 30
+    },
+    {
+     "title": "网络层和链路层",
+     "count": 4
+    },
+    {
+     "title": "网络场景",
+     "count": 7
+    },
+    {
+     "title": "网络攻击",
+     "count": 5
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/network.html"
+  },
+  {
+   "id": "os",
+   "title": "操作系统面试题",
+   "group": "06｜计算机基础面试篇",
+   "file": "os.json",
+   "questionCount": 75,
+   "charCount": 42063,
+   "sections": [
+    {
+     "title": "用户态和内核态",
+     "count": 3
+    },
+    {
+     "title": "进程管理",
+     "count": 24
+    },
+    {
+     "title": "锁",
+     "count": 7
+    },
+    {
+     "title": "内存管理",
+     "count": 20
+    },
+    {
+     "title": "文件系统",
+     "count": 6
+    },
+    {
+     "title": "中断",
+     "count": 5
+    },
+    {
+     "title": "网络 i/o",
+     "count": 10
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/os.html"
+  },
+  {
+   "id": "data",
+   "title": "数据结构与算法面试题",
+   "group": "06｜计算机基础面试篇",
+   "file": "data.json",
+   "questionCount": 53,
+   "charCount": 48377,
+   "sections": [
+    {
+     "title": "数据结构",
+     "count": 24
+    },
+    {
+     "title": "排序算法",
+     "count": 12
+    },
+    {
+     "title": "经典算法与思想",
+     "count": 17
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/data.html"
+  },
+  {
+   "id": "mq",
+   "title": "消息队列面试题",
+   "group": "07｜架构设计面试篇",
+   "file": "mq.json",
+   "questionCount": 53,
+   "charCount": 32947,
+   "sections": [
+    {
+     "title": "消息队列场景",
+     "count": 18
+    },
+    {
+     "title": "RocketMQ",
+     "count": 11
+    },
+    {
+     "title": "Kafka",
+     "count": 14
+    },
+    {
+     "title": "RabbitMQ",
+     "count": 10
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/mq.html"
+  },
+  {
+   "id": "cap",
+   "title": "分布式面试题",
+   "group": "07｜架构设计面试篇",
+   "file": "cap.json",
+   "questionCount": 34,
+   "charCount": 30018,
+   "sections": [
+    {
+     "title": "分布式理论",
+     "count": 6
+    },
+    {
+     "title": "分布式锁",
+     "count": 4
+    },
+    {
+     "title": "分布式ID",
+     "count": 3
+    },
+    {
+     "title": "分布式事务",
+     "count": 6
+    },
+    {
+     "title": "分布式组件",
+     "count": 4
+    },
+    {
+     "title": "分布式场景",
+     "count": 4
+    },
+    {
+     "title": "分布式一致性算法",
+     "count": 7
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/cap.html"
+  },
+  {
+   "id": "systemdesign",
+   "title": "系统设计面试题",
+   "group": "07｜架构设计面试篇",
+   "file": "systemdesign.json",
+   "questionCount": 19,
+   "charCount": 31970,
+   "sections": [
+    {
+     "title": "全部",
+     "count": 19
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/systemdesign.html"
+  },
+  {
+   "id": "linux",
+   "title": "Linux命令面试题",
+   "group": "08｜工具命令面试篇",
+   "file": "linux.json",
+   "questionCount": 21,
+   "charCount": 9543,
+   "sections": [
+    {
+     "title": "全部",
+     "count": 21
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/linux.html"
+  },
+  {
+   "id": "git",
+   "title": "Git面试题",
+   "group": "08｜工具命令面试篇",
+   "file": "git.json",
+   "questionCount": 24,
+   "charCount": 10958,
+   "sections": [
+    {
+     "title": "全部",
+     "count": 24
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/git.html"
+  },
+  {
+   "id": "docker",
+   "title": "Docker面试题",
+   "group": "08｜工具命令面试篇",
+   "file": "docker.json",
+   "questionCount": 22,
+   "charCount": 11810,
+   "sections": [
+    {
+     "title": "全部",
+     "count": 22
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/docker.html"
+  },
+  {
+   "id": "test_dev",
+   "title": "测试开发面试题全攻略",
+   "group": "09｜测试开发面试篇",
+   "file": "test_dev.json",
+   "questionCount": 5,
+   "charCount": 3723,
+   "sections": [
+    {
+     "title": "全部",
+     "count": 5
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/test_dev.html"
+  },
+  {
+   "id": "business_testing",
+   "title": "业务测试面试题",
+   "group": "09｜测试开发面试篇",
+   "file": "business_testing.json",
+   "questionCount": 148,
+   "charCount": 41128,
+   "sections": [
+    {
+     "title": "一.测试基础",
+     "count": 34
+    },
+    {
+     "title": "二.web测试",
+     "count": 15
+    },
+    {
+     "title": "三.App测试",
+     "count": 29
+    },
+    {
+     "title": "四.H5测试",
+     "count": 20
+    },
+    {
+     "title": "五.小程序测试",
+     "count": 20
+    },
+    {
+     "title": "六.接口测试",
+     "count": 30
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/business_testing.html"
+  },
+  {
+   "id": "python_automation",
+   "title": "Python自动化测试面试题",
+   "group": "09｜测试开发面试篇",
+   "file": "python_automation.json",
+   "questionCount": 60,
+   "charCount": 38594,
+   "sections": [
+    {
+     "title": "一、接口自动化(高优)",
+     "count": 20
+    },
+    {
+     "title": "二、Web自动化(中等)",
+     "count": 20
+    },
+    {
+     "title": "三、App自动化(低)",
+     "count": 20
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/python_automation.html"
+  },
+  {
+   "id": "java_automation",
+   "title": "Java自动化测试面试题",
+   "group": "09｜测试开发面试篇",
+   "file": "java_automation.json",
+   "questionCount": 60,
+   "charCount": 16503,
+   "sections": [
+    {
+     "title": "一、接口自动化（高优）",
+     "count": 20
+    },
+    {
+     "title": "二、Web自动化（中等）",
+     "count": 20
+    },
+    {
+     "title": "三、App自动化（低优）",
+     "count": 20
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/java_automation.html"
+  },
+  {
+   "id": "performance_testing",
+   "title": "性能测试面试题",
+   "group": "09｜测试开发面试篇",
+   "file": "performance_testing.json",
+   "questionCount": 100,
+   "charCount": 24693,
+   "sections": [
+    {
+     "title": "一、Jmeter工具使用",
+     "count": 20
+    },
+    {
+     "title": "二、性能测试基础理论",
+     "count": 20
+    },
+    {
+     "title": "三、性能测试监控",
+     "count": 20
+    },
+    {
+     "title": "四、性能测试瓶颈分析",
+     "count": 20
+    },
+    {
+     "title": "五、性能测试调优",
+     "count": 20
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/performance_testing.html"
+  },
+  {
+   "id": "win",
+   "title": "后端技术进阶之路",
+   "group": "10｜后端进阶面试篇",
+   "file": "win.json",
+   "questionCount": 34,
+   "charCount": 14351,
+   "sections": [
+    {
+     "title": "一、计算机基础",
+     "count": 4
+    },
+    {
+     "title": "二、数据库与存储",
+     "count": 5
+    },
+    {
+     "title": "三、设计模式与代码优化",
+     "count": 2
+    },
+    {
+     "title": "四、消息队列",
+     "count": 6
+    },
+    {
+     "title": "五、系统设计与架构",
+     "count": 4
+    },
+    {
+     "title": "六、高并发与性能优化",
+     "count": 5
+    },
+    {
+     "title": "七、分布式系统",
+     "count": 3
+    },
+    {
+     "title": "八、微服务架构",
+     "count": 3
+    },
+    {
+     "title": "九、云原生技术",
+     "count": 2
+    }
+   ],
+   "sourceUrl": "https://www.xiaolincoding.com/interview/win.html"
+  }
+ ],
+ "totalQuestions": 1696,
+ "totalChars": 1036066
+}

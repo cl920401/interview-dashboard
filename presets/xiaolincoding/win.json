@@ -1,0 +1,225 @@
+{
+ "id": "win",
+ "title": "后端技术进阶之路",
+ "group": "10｜后端进阶面试篇",
+ "sourceUrl": "https://www.xiaolincoding.com/interview/win.html",
+ "questionCount": 34,
+ "charCount": 14351,
+ "sections": [
+  {
+   "title": "一、计算机基础",
+   "questions": [
+    {
+     "id": "win-001",
+     "question": "1.1 计算机网络基础",
+     "answer": "理解网络模型和网络协议，是系统设计的基石。\n- 面试题：你背诵一下，OSI七层网络模型 (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247529156&idx=2&sn=69cb38898168ed6049eac945b2fed81b&chksm=f98d366ecefabf78e658f040afa2cf3bf2a9f422eeaf6e09688131d41c3dffca83720e7ab84d&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：我们为什么需要 7 层 OSI 网络模型？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247531667&idx=2&sn=f420c02c4512d410f2b864f367498adb&chksm=f98d3839cefab12fcd60009fddb1463946cf4a7c22371067103dc891bcceea5946a563b183d6&scene=178&cur_album_id=3752960238937030659#rd)"
+    },
+    {
+     "id": "win-002",
+     "question": "1.2 CDN 与内容分发",
+     "answer": "深入理解 CDN 原理，掌握全局流量分发方案。\n- 面试官：CDN 是怎么工作的？ (https://mp.weixin.qq.com/s/6KC6uUofPmOM4Ylm-ji1kg)\n- 面试官：你懂 CDN 吗？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247534684&idx=2&sn=fe8e29dd2256137ea4d514567ef1c239&chksm=f98d0cf6cefa85e035039663bff8928dfe239f864361f304f67e28e422cfc00d4bfa18b278a4&scene=178&cur_album_id=3752960238937030659#rd)"
+    },
+    {
+     "id": "win-003",
+     "question": "1.3 网络安全",
+     "answer": "了解常见的网络攻击方式及防护手段。\n- 面试官：你知道哪些网络攻击？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247533884&idx=2&sn=a2f22c3b0f9198267cd331ebf5e9619d&chksm=f98d0196cefa8880414dfa17c931bcd690ebc3c13d2538efcd2ef2ec26a753a5941e22472eeb&scene=178&cur_album_id=3752960238937030659#rd)"
+    },
+    {
+     "id": "win-004",
+     "question": "1.4 操作系统原理",
+     "answer": "掌握进程、内存、I/O 等操作系统核心概念。\n**程序执行与系统启动：**\n- 面试官：程序是怎么一步步运行起来的？ (https://mp.weixin.qq.com/s/PZEhE2tJJQfQz8hNXxzjlg)\n- 面试官：操作系统是怎么一步步启动起来的？ (https://mp.weixin.qq.com/s/EPvHzezH6_Zq-s8To5Q4Bg)\n**进程与并发：**\n- 面试官：进程切换的本质是什么？ (https://mp.weixin.qq.com/s/Vc8otFEQXqHX--BdqqKg1A?token=1646973705&lang=zh_CN)\n- 面试官：并发和并行是一回事吗? (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247534557&idx=2&sn=c11879dffa25ac4265c9d8f0ecaf8b34&chksm=f98d0377cefa8a617452470e2a6d991ce67e8402648a32d6e872c8374c2a6b5cc73f8acdacb2&scene=178&cur_album_id=3752960238937030659#rd)\n**内存管理：**\n- 面试官：内存分页和分段有什么区别？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247537046&idx=2&sn=d45129956d4cf7acf48706e0b642641d&chksm=f98d153ccefa9c2a12f853219e5e8a74d18e74cb0f02332b4c250af9dbf9cb6c70408d0fd747&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：malloc内存分配器是怎样实现的？ (https://mp.weixin.qq.com/s/Flt85kKbDEn_XD83mtYxUA?token=1646973705&lang=zh_CN)\n**I/O 模型：**\n- 面试官：你知道几个网络 I/O 模型？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247539718&idx=2&sn=119307db89ccd00ebdf4399b57257837&chksm=f98d18accefa91ba8cb0b879801fde165a14a9f111895b1626c1c44dfe15241b5678331c65b1&scene=178&cur_album_id=3752960238937030659#rd)"
+    }
+   ]
+  },
+  {
+   "title": "二、数据库与存储",
+   "questions": [
+    {
+     "id": "win-005",
+     "question": "2.1 关系型数据库 - MySQL",
+     "answer": "理解 MySQL 架构和查询原理。\n- 面试官：MySQL 的架构是怎么样的？ (https://mp.weixin.qq.com/s/tHyUw0ZDyijEwTYEfhPG6g)"
+    },
+    {
+     "id": "win-006",
+     "question": "2.2 缓存数据库 - Redis",
+     "answer": "掌握 Redis 架构、数据结构及应用场景。\n- 面试官：Redis 是什么？架构是怎么样的？ (https://mp.weixin.qq.com/s/9viAgdOSCmBrl2Y0Pv1fPg)\n- 面试官：Redis 除了用作缓存还能干嘛？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247530968&idx=2&sn=31ddbbfc3374bdcd964b43ad258ce3a4&chksm=f98d3d72cefab4648ccd341873dabfe43219e00985819ea0863d640e45a43b0f00ef5420f536&scene=178&cur_album_id=3752960238937030659#rd)"
+    },
+    {
+     "id": "win-007",
+     "question": "2.3 搜索引擎 - Elasticsearch",
+     "answer": "了解 ES 的倒排索引及搜索原理。\n- 面试官：ES 的倒排索引说一下？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247538041&idx=2&sn=8d38d4117584f696b09d070c8e39b73a&chksm=f98d11d3cefa98c5d90f8d6b0e47d31c9cfb8319a5d8e58e8dcf5c3b262584cb5224efdb7a02&scene=178&cur_album_id=3752960238937030659#rd)"
+    },
+    {
+     "id": "win-008",
+     "question": "2.4 文档数据库 - MongoDB",
+     "answer": "理解文档型数据库的特点和应用场景。\n- 面试官：有MySQL为什么还要有MongoDB？ MongoDB是什么？架构是怎么样的？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247553670&idx=2&sn=046f02ce934b9c9acec64d905e0eb4c6&chksm=f98d562ccefadf3a9578401a1c76d7e316cf599c0a3f9429413981b5e781ddcbdc8aa1ed5c99&scene=178&cur_album_id=3752960238937030659&search_click_id=#rd)"
+    },
+    {
+     "id": "win-009",
+     "question": "2.5 分布式文件系统 - HDFS",
+     "answer": "掌握海量数据存储方案。\n- 面试官：海量数据怎么存？HDFS 是什么？架构是怎么样的？ (https://mp.weixin.qq.com/s/7Qr7ZGMFLN6drsA7hxXy-w)"
+    }
+   ]
+  },
+  {
+   "title": "三、设计模式与代码优化",
+   "questions": [
+    {
+     "id": "win-010",
+     "question": "3.1 代码优化",
+     "answer": "学习消除冗余代码，提升代码质量。\n- 面试官：干掉 if...else，你有几种方法？ (https://mp.weixin.qq.com/s/DOcSNzkIH7v_T_g3ddrFpw)"
+    },
+    {
+     "id": "win-011",
+     "question": "3.2 设计模式应用",
+     "answer": "掌握常见设计模式及其在项目中的实际应用。\n- 面试官：你项目用过哪些设计模式？ (https://mp.weixin.qq.com/s/sHuvllHyB_xp62lSeB28mw)"
+    }
+   ]
+  },
+  {
+   "title": "四、消息队列",
+   "questions": [
+    {
+     "id": "win-012",
+     "question": "4.1 消息队列基础",
+     "answer": "理解消息队列的核心概念、应用场景和设计原理。\n- 面试官：你的项目为什么要用消息队列？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247529456&idx=2&sn=b08e8fdd2102cd867129bce96fa8a7f7&chksm=f98d375acefabe4cabf18f98cbef24689e604ec19cdbfea8762b56495eb043dfb7dd0997b71f&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：消息队列在架构设计中有什么用？ (https://mp.weixin.qq.com/s/aeDpkm3ToHM1-Ltfu43VLw)\n- 面试官：消息队列是怎么演进的？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247529655&idx=2&sn=8b560e5cee0bfb211cb1c8c71d4f4a19&chksm=f98d301dcefab90b411badf2be51fc077771df309698043b98fc33d59e1e5a1dfdf8047ae307&scene=178&cur_album_id=3752960238937030659#rd)"
+    },
+    {
+     "id": "win-013",
+     "question": "4.2 消息可靠性保障",
+     "answer": "掌握消息不丢失、不重复消费等可靠性保障机制。\n- 面试官：消息队列怎样防止消息重复？ (https://mp.weixin.qq.com/s/RQ-lX3NhZB5zrc1iqNuupA)\n- 面试官：最多一次、至少一次和正好一次有什么区别？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247544396&idx=2&sn=1e8b409a2dbb8dd2c241387fbde70319&chksm=f98d6ae6cefae3f0f903e224be152b8e0fc9148ff93da21c2c46b380b0a4f176c0687bdc0b62&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：在使用 MQ 的时候，怎么确保消息 100% 不丢失？ (https://mp.weixin.qq.com/s/NeSjnplBa64IsYepia0xKw)"
+    },
+    {
+     "id": "win-014",
+     "question": "4.3 消息队列设计",
+     "answer": "学习如何设计和实现一个消息队列系统。\n- 面试官：如何设计实现一个消息队列？ (https://mp.weixin.qq.com/s/ESK53UwxZq9O4Gx3JZHrWg)"
+    },
+    {
+     "id": "win-015",
+     "question": "4.4 RabbitMQ",
+     "answer": "了解 RabbitMQ 架构和应用场景。\n- 面试官：RabbitMQ 是什么？架构是怎么样的？ (https://mp.weixin.qq.com/s/gEc-UnNYEAAckCV--chy6g)"
+    },
+    {
+     "id": "win-016",
+     "question": "4.5 Kafka",
+     "answer": "深入学习 Kafka 的架构、性能优化和常见问题处理。\n**架构与性能：**\n- 面试官：Kafka架构长什么样的？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247529150&idx=2&sn=01546df0952d8682366c2702fca329d6&chksm=f98d3614cefabf0243125a0fd5162f26be5a0194f02ef5f7acd6d0558c2992b7b725f788a4db&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：Kafka为什么这么快？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247551849&idx=2&sn=b2d893f325666b7b194a3fa60e75ad10&chksm=f98d4fc3cefac6d5c652fcabeda8f727754bb8efde1ae43b6f8b9a69315cca7f2cacd1dfc0ab&scene=178&cur_album_id=3752960238937030659&search_click_id=#rd)\n- 面试官：你说说 Kafka 为什么是高性能的？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247534717&idx=2&sn=804859d964b7415325c7fe265692a04a&chksm=f98d0cd7cefa85c11b29ef8715e9e4d681929e01bc6d3bc12d8524dd073f8a544804327acc61&scene=178&cur_album_id=3752960238937030659#rd)\n**可靠性与问题处理：**\n- 面试官：Kafka 会丢消息吗？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247534617&idx=2&sn=d5bdcbd608d8d15d5330714c032df8fa&chksm=f98d0cb3cefa85a5fa983b06063b9702e2df5406c4870a84c3a2913ce5f3a342956fad4d8203&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：Kafka 百万消息积压如何处理？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247542611&idx=2&sn=3f6bb4f11af8b6ddfd26adaaf5799c73&chksm=f98d63f9cefaeaef9b4e2dbb1e1c951e8df733d62fbe83879dcf2ee0100c15d86bba5445f50e&scene=178&cur_album_id=3752960238937030659#rd)"
+    },
+    {
+     "id": "win-017",
+     "question": "4.6 RocketMQ",
+     "answer": "对比学习 RocketMQ 与 Kafka 的差异。\n- 面试官：RocketMQ 和 Kafka 有什么区别？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247535325&idx=2&sn=bcab1f79880ea654c753aebe2c0006a7&chksm=f98d0e77cefa876168f11f59af88ffdd13bacfbd719f805b36de7a7f8aabb458af278db1fda0&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：RocketMQ 为什么性能不如 Kafka？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247540667&idx=2&sn=5843f9659d91ba28cf05126672548ebe&chksm=f98d1b11cefa920738aeca7c435415e408a1b3f806628bdc21a7fa5077d30fe1f466c90e58c3&scene=178&cur_album_id=3752960238937030659#rd)"
+    }
+   ]
+  },
+  {
+   "title": "五、系统设计与架构",
+   "questions": [
+    {
+     "id": "win-018",
+     "question": "5.1 业务系统设计",
+     "answer": "掌握各类互联网业务系统的架构设计方法。\n**电商系统：**\n- 面试官：电商大促期间，如何设计\"秒杀\"架构支撑百万级并发请求？ (https://mp.weixin.qq.com/s/LDW4RydMRq-YyNitl8sxrQ)\n- 面试官：如何设计一套高并发、强一致的电商订单系统？ (https://mp.weixin.qq.com/s/YA1zH-TMEpsBof1dmm1OUQ)\n**社交互动系统：**\n- 面试官：如何搭建一个高可用评论系统，支撑百万级用户实时互动？ (https://mp.weixin.qq.com/s/EewGihaeVxKTuZNNtBTcnQ)\n- 面试官：如何设计一个百万用户同时在线的直播评论系统？ (https://mp.weixin.qq.com/s/S8no3N6xRlf2Ug1AhuOACg)\n- 面试官：高并发场景下，如何设计一个不崩的点赞系统？ (https://mp.weixin.qq.com/s/LGQNASYiBQDnwCU0bDpTWA)\n**排行榜系统：**\n- 面试官：如何设计一个亿级用户排行榜？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247552888&idx=2&sn=fddd303faf4e08359d520bb0b7a2921a&chksm=f98d4bd2cefac2c4f5ffadb0d399b86da6407d5fb4d8a8cc96c7d7bce92f733fa11af9355487&scene=178&cur_album_id=3752960238937030659&search_click_id=#rd)\n- 面试官：如何设计一个亿级热门视频排行榜？ (https://mp.weixin.qq.com/s/pjaMbkGluwYzMGGWsmfmaw)"
+    },
+    {
+     "id": "win-019",
+     "question": "5.2 基础设施设计",
+     "answer": "学习通用技术组件的设计方法。\n**流量控制：**\n- 面试官：如何设计一个百万QPS的限流器？ (https://mp.weixin.qq.com/s/m6sWOf5NMPuNmJjDSnXxbQ)\n**URL 短链：**\n- 面试官：如何设计一个十亿级的URL短链系统？ (https://mp.weixin.qq.com/s/apKmEMkiJR2u9LqOUfQ6KQ)\n**分布式ID：**\n- 面试官：如何设计一个分布式ID？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247541861&idx=2&sn=1cb80cea8df62b0c365eb695ddbaf1ce&chksm=f98d60cfcefae9d9c23dd9c9d1f7bccd8deffa8bc38d7a4fb6ad2cfbaacc973b1dafe987f4d6&scene=178&cur_album_id=3752960238937030659#rd)"
+    },
+    {
+     "id": "win-020",
+     "question": "5.3 安全与认证",
+     "answer": "掌握系统安全设计和用户认证方案。\n- 面试官：你项目是怎么存密码的？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247539534&idx=2&sn=f76efcfd17890ebdd973a2be572917e2&chksm=f98d1fe4cefa96f296a8bb02012d869a05b0de6bd447570375f4055c955ea8d467e437e0dc91&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：单点登录是怎么工作的？ (https://mp.weixin.qq.com/s/ul0AHZ0zP5BxKTJFtxDeIQ?token=724645736&lang=zh_CN)\n- 面试官：如何设计安全的对外 API？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247542280&idx=2&sn=753fa8d3e56c606e1dcb0bf4f849eaa9&chksm=f98d62a2cefaebb499b1b48a898fe908b6e4198e1d1f8af74a18547fb14b1359a982af5b4f07&scene=178&cur_album_id=3752960238937030659#rd)"
+    },
+    {
+     "id": "win-021",
+     "question": "5.4 系统扩展性设计",
+     "answer": "学习如何设计可扩展的系统架构，应对用户规模增长。\n- 面试官：如果你的项目要支持百万用户，你会如何设计？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247544197&idx=2&sn=641f2b43cfdadbac8b943216d402b640&chksm=f98d692fcefae03950f65166eaad06427894f4643a696da391b5c92773882f4c32c169f29cc9&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：如果你的项目用户规模放大了 100 倍，怎么应对？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247541498&idx=2&sn=d0c551e756731641f23ec46edec29129&chksm=f98d6650cefaef46e1d3f3e7c271dca606120bbc7126b4eb26365067db971dff511b0c6fec0b&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：你的项目如何做到高可用、高吞吐、高扩展性？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247531375&idx=2&sn=e9f76ace1929ef418a5abfb99c0be477&chksm=f98d3fc5cefab6d3bec222634ea3bc3c901ba32a30602d969b8031beb8f7ae68f81a21b79417&scene=178&cur_album_id=3752960238937030659#rd)"
+    }
+   ]
+  },
+  {
+   "title": "六、高并发与性能优化",
+   "questions": [
+    {
+     "id": "win-022",
+     "question": "6.1 性能问题排查",
+     "answer": "掌握常见性能问题的定位与分析方法。\n- 面试官：CPU 100% 问题怎么排查？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247533580&idx=2&sn=9a688d3c00f099f542429f09d863552b&chksm=f98d00a6cefa89b0d66173f4b63b62e98d7469eba8fea2140e3a5baa189e2350d58388d42a7f&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：导致 CPU 飙升到 100% 有什么原因？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247535796&idx=2&sn=d075b60b6dc1bdc98a61002c04060caf&chksm=f98d081ecefa810863d073e04c6dee6dfa6c09779bdcaca2bd2479a5d8b7d28049f277cb1fa0&scene=178&cur_album_id=3752960238937030659#rd)"
+    },
+    {
+     "id": "win-023",
+     "question": "6.2 性能优化方法",
+     "answer": "学习系统性能优化的各种技术手段。\n- 面试官：如何提高程序的性能？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247497169&idx=2&sn=222e1bf13346f2e77a4b9442b860fb49&chksm=f98db17bcefa386dbd16022fff3f87a2992dfa4ae745efdfd0f3498df232000f2e36796afd75&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：怎样确保你的系统能在 1s 内响应用户请求？ (https://mp.weixin.qq.com/s/bJ23prcy-c3XUXgtxVVvyQ)\n- 面试官：Java, Go, Python的垃圾回收是怎么工作的？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247540439&idx=2&sn=14f9cc2afe6dd7c7e69ceabd4cfdcce9&chksm=f98d1a7dcefa936b0407924099142eaa8a752fde694b39c57d409714454d551f723d1525d8f7&scene=178&cur_album_id=3752960238937030659#rd)"
+    },
+    {
+     "id": "win-024",
+     "question": "6.3 缓存一致性",
+     "answer": "理解缓存与数据库的一致性问题及解决方案。\n- 面试官：高并发场景下应该如何设计缓存一致性方案？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247553571&idx=2&sn=d449698d1c1d79d3b333e917012ffcda&chksm=f98d5689cefadf9f6f16929072a34a21f8fc211ef8c423f073036477251df806b4bc86e166b9&scene=178&cur_album_id=3752960238937030659&search_click_id=#rd)\n- 面试官：项目中你是采用哪种缓存模式来解决数据一致性问题的？ (https://mp.weixin.qq.com/s/ch9nkjczSir4jN7hLP_R5A)"
+    },
+    {
+     "id": "win-025",
+     "question": "6.4 高可用保障",
+     "answer": "掌握负载均衡、熔断、降级、隔离等高可用技术。\n**负载均衡：**\n- 面试官：你背一下负载均衡算法？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247530864&idx=2&sn=6bd22fd310534b35eaee0683bf8b7ec1&chksm=f98d3ddacefab4cc364ae0e2b78fa807262e1c3fafea79f882aa5c29f48d59a88e3fe1acfb53&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：你的系统负载均衡是怎么做的？ (https://mp.weixin.qq.com/s/Fi2cpQdUGYo8kz-DIcAtLQ)\n- 面试官：七层负载均衡和四层负载均衡有什么区别？ (https://mp.weixin.qq.com/s/mpiI-nQg-rCLxo_BwKnsqQ)\n**熔断降级：**\n- 面试官：服务熔断是指什么？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247534317&idx=2&sn=7c324a863f6514f9db434253db85e32f&chksm=f98d0247cefa8b51aec58b853c6fb791a1e1c5b5046eebf7a1f6bf186e1d28766d44b0671989&scene=178&cur_album_id=3752960238937030659#rd)\n- 面试官：应对高并发，如何设计服务降级方案？ (https://mp.weixin.qq.com/s/uKL3DfkM5PCSkI7qQxga1Q)\n- 面试官：高并发场景下，一个好的熔断策略该怎么设计？ (https://mp.weixin.qq.com/s/jlpq-mBZ0wYSdOO1mH01Hg)\n**服务隔离：**\n- 面试官：十倍流量冲击下，你的系统该怎么做服务隔离？ (https://mp.weixin.qq.com/s/9VYyX3tUFhC1dREN_IzlLw)"
+    },
+    {
+     "id": "win-026",
+     "question": "6.5 运维与监控",
+     "answer": "掌握系统监控和数据迁移方案。\n- 面试官：系统监控数据该用推还是拉？ (https://mp.weixin.qq.com/s/ikRK-RpBc5qmPwIWXEBRpQ?token=1646973705&lang=zh_CN)\n- 面试官：系统重构，旧库数据怎样平滑地迁到新库？ (https://mp.weixin.qq.com/s/QUwzK8pKR23W-d3j7qX4Rg)"
+    }
+   ]
+  },
+  {
+   "title": "七、分布式系统",
+   "questions": [
+    {
+     "id": "win-027",
+     "question": "7.1 分布式事务",
+     "answer": "理解分布式环境下的事务一致性问题及解决方案。\n- 面试官：你知道哪些分布式事务？ (https://mp.weixin.qq.com/s/kBUtY5VkbqqEK3rIVW3URg)"
+    },
+    {
+     "id": "win-028",
+     "question": "7.2 分库分表",
+     "answer": "掌握海量数据场景下的数据分片方案。\n- 面试官：说说你们分库分表后，主键是怎么生成的？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247551739&idx=2&sn=a42a8c3c764b0280fae8cf923798fe2e&chksm=f98d4e51cefac747492c2af9a73e58d57a9f43f62cd972cd859b7bdb6c4f3af65a18a4227933&scene=178&cur_album_id=3752960238937030659&search_click_id=#rd)\n- 面试官：1亿数据分库分表，分页查询应如何设计？ (https://mp.weixin.qq.com/s/ROn8KTluopmYECPaQtSDeg)"
+    },
+    {
+     "id": "win-029",
+     "question": "7.3 高可用架构",
+     "answer": "学习分布式系统的高可用设计。\n- 面试官：你管这破玩意儿叫高可用？ (https://mp.weixin.qq.com/s/JPhayh8UIKXVrWckCwj_9w)"
+    }
+   ]
+  },
+  {
+   "title": "八、微服务架构",
+   "questions": [
+    {
+     "id": "win-030",
+     "question": "8.1 微服务高可用",
+     "answer": "掌握微服务场景下的高可用保障机制。\n- 面试官：微服务如何保证系统高可用？ (https://mp.weixin.qq.com/s/a9xYElxt5E7sIhI8Fgvumw)"
+    },
+    {
+     "id": "win-031",
+     "question": "8.2 微服务分布式事务",
+     "answer": "理解微服务架构下的分布式事务解决方案。\n- 面试官：微服务场景下，如何实现分布式事务来保证一致性？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247551478&idx=2&sn=dbb44ac733c449f82faad2ddb818bd32&chksm=f98d4d5ccefac44a2a0a2e0d15fe2925f7c673577867ae74871c5f3b6e54aa55d8b5804a5fa9&scene=178&cur_album_id=3752960238937030659&search_click_id=#rd)"
+    },
+    {
+     "id": "win-032",
+     "question": "8.3 微服务负载均衡",
+     "answer": "学习微服务场景下的负载均衡方案。\n- 面试官：微服务场景下负载均衡应该怎么做？ (https://mp.weixin.qq.com/s/CPE6JQWP7BR9rxqEsUZOJg)"
+    }
+   ]
+  },
+  {
+   "title": "九、云原生技术",
+   "questions": [
+    {
+     "id": "win-033",
+     "question": "9.1 容器技术 - Docker",
+     "answer": "理解容器化技术的原理和优势。\n- 面试官：Docker和传统虚拟机有什么区别？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247534049&idx=2&sn=1ef2674ddb3217bbafcb5cd6946407ac&chksm=f98d014bcefa885d6b68c0405718abf634a33427264a8ae4d04bc478bc03121dbfdceed7012e&scene=178&cur_album_id=3752960238937030659#rd)"
+    },
+    {
+     "id": "win-034",
+     "question": "9.2 容器编排 - Kubernetes",
+     "answer": "掌握 Kubernetes 的核心概念和应用场景。\n- 面试官：Docker 和 k8s 之间是什么关系？ (https://mp.weixin.qq.com/s?__biz=MzUxODAzNDg4NQ==&mid=2247534155&idx=2&sn=d9a02a778656b968340f4ea0993d57e5&chksm=f98d02e1cefa8bf761e19bd337678c31bf9aa62eb4d668b3358d9ab3ac9300ca8023a26a03d1&scene=178&cur_album_id=3752960238937030659#rd)\n对了，最新的优质技术文章都会在公众号首发，别忘记关注哦！！如果你想加入百人技术交流群，扫码下方二维码回复「加群」。"
+    }
+   ]
+  }
+ ]
+}

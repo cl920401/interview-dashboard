@@ -76,6 +76,11 @@ test('apply registers three tools, six commands, and one skill', async () => {
   assert.equal(question.created, true)
   const practice = await insights.execute({ action: 'record_practice', weaknessIds: [weakness.item.id], questionIds: [question.item.id], result: 'pass' })
   assert.equal(practice.weaknesses[0].status, 'mastered')
+  const presets = await insights.execute({ action: 'list_presets' })
+  assert.equal(presets.banks.length, 25)
+  const filtered = await insights.execute({ action: 'list_questions', source: 'mine', limit: 10 })
+  assert.equal(filtered.total, 1)
+  assert.equal(filtered.items[0].id, question.item.id)
 
   const mock = await prep.execute({ action: 'create_mock', prepId: created.id })
   const mockCtx = await prep.execute({ action: 'mock_context', mockId: mock.id })
@@ -180,6 +185,10 @@ test('RPC channel rejects non-owner peers and maps routes', async () => {
     return result.value
   }), /不能为空/)
 
+  const presetList = await handler('preset.list', {}, undefined, { principal: { kind: 'owner' } })
+  assert.equal(presetList.ok, true)
+  assert.equal(presetList.value.banks.length, 25)
+  assert.equal(presetList.value.selectedCount, 0)
   const begun = await handler('upload.begin', { kind: 'resume', filename: 'a.md', size: 10 }, undefined, { principal: { kind: 'owner' } })
   assert.equal(begun.ok, true)
   assert.match(begun.value.url, /^\/interview-workbench\/upload\/[a-f0-9]{32}$/)

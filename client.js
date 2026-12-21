@@ -36,6 +36,7 @@ window.__ModuleLoader__.load({
       'kind.interview': '面试记录',
       'kind.mock': '模拟面试',
       'kind.prep': '备战',
+      'kind.preset': '预置',
       'doc.resume': '我的简历',
       'doc.text': '原文',
       'doc.analysis': '分析',
@@ -230,6 +231,25 @@ window.__ModuleLoader__.load({
       'weakness.practice': '已练 {count} 次',
       'weakness.suggestion': '改进建议',
       'question.empty': '题库还是空的。整理面试记录或完成模拟面试后，真题会自动汇总到这里。',
+      'question.sourceAll': '全部',
+      'question.sourcePreset': '预置题库',
+      'question.sourceMine': '我的题目',
+      'question.allBanks': '全部已选题库',
+      'question.showAnswer': '查看参考答案',
+      'preset.button': '预置题库',
+      'preset.title': '预置题库（小林coding 面试题）',
+      'preset.desc': '按需勾选要加入题库的题库，可多选，也可随时移除；移除会同时删掉该题库带入的题目。',
+      'preset.selected': '已选 {selected} / {total} 个题库',
+      'preset.questionCount': '{count} 题',
+      'preset.selectAll': '全选',
+      'preset.clearAll': '清空已选',
+      'preset.imported': '已导入「{title}」：新增 {added} 题，当前共 {total} 题',
+      'preset.removed': '已移除「{title}」：{count} 题',
+      'preset.allImported': '已导入 {count} 个题库',
+      'preset.allRemoved': '已移除 {count} 个题库',
+      'preset.mine': '我的题目 {mine} · 预置题 {preset}',
+      'preset.working': '处理中…',
+      'preset.source': '题目来源：小林coding（xiaolincoding.com/interview）',
       'question.allMastery': '全部掌握度',
       'question.allCategories': '全部分类',
       'mastery.weak': '薄弱',
@@ -293,6 +313,7 @@ window.__ModuleLoader__.load({
       'tab.prep': 'Prep',
       'tab.weakness': 'Weaknesses',
       'tab.question': 'Question bank',
+      'kind.preset': 'Preset',
       'action.back': 'Back',
       'action.refresh': 'Refresh',
       'action.delete': 'Delete',
@@ -310,6 +331,25 @@ window.__ModuleLoader__.load({
       'action.drill': 'Practice',
       'import.autoHint': 'After import, organizing runs once automatically; progress is shown in the bound session.',
       'import.autoAudioHint': 'After import, transcription starts automatically and organizing runs once when it finishes.',
+      'question.sourceAll': 'All',
+      'question.sourcePreset': 'Preset banks',
+      'question.sourceMine': 'My questions',
+      'question.allBanks': 'All selected banks',
+      'question.showAnswer': 'Show reference answer',
+      'preset.button': 'Preset banks',
+      'preset.title': 'Preset question banks (xiaolincoding.com)',
+      'preset.desc': 'Tick the banks you want; select as many as needed and remove them anytime.',
+      'preset.selected': '{selected} / {total} banks selected',
+      'preset.questionCount': '{count} questions',
+      'preset.selectAll': 'Select all',
+      'preset.clearAll': 'Clear selected',
+      'preset.imported': 'Imported "{title}": {added} new, {total} total',
+      'preset.removed': 'Removed "{title}": {count} questions',
+      'preset.allImported': 'Imported {count} banks',
+      'preset.allRemoved': 'Removed {count} banks',
+      'preset.mine': 'My questions {mine} · Preset questions {preset}',
+      'preset.working': 'Working…',
+      'preset.source': 'Source: xiaolincoding.com/interview',
       'file.choose': 'Choose file',
       'file.change': 'Change file',
       'file.clear': 'Remove',
@@ -422,6 +462,14 @@ window.__ModuleLoader__.load({
 .ivw-btn-danger{border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-label-primary)}
 .ivw-btn-danger.is-armed{background:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-bg-base)}
 .ivw-btn-small{padding:4px 8px;font-size:12px}
+.ivw-preset-panel{display:flex;flex-direction:column;gap:10px}
+.ivw-preset-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ivw-preset-group{display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1px solid var(--dsw-alias-border-l1)}
+.ivw-preset-group:first-of-type{border-top:0;padding-top:0}
+.ivw-preset-group-title{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary)}
+.ivw-preset-bank{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;cursor:pointer}
+.ivw-preset-bank:hover{background:var(--dsw-alias-bg-layer-2)}
+.ivw-preset-bank-title{flex:1;min-width:0;font-size:13px}
 .ivw-filepick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ivw-file-info{font-size:12px;overflow-wrap:anywhere}
 .ivw-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer}
@@ -1697,23 +1745,145 @@ window.__ModuleLoader__.load({
     }
 
     // ---- question bank ----
+    const QUESTION_PAGE_SIZE = 50
+
     function QuestionTab({ data, sessionId, send, refresh, notify, busy, run }) {
       const [category, setCategory] = useState('')
       const [mastery, setMastery] = useState('')
+      const [source, setSource] = useState('')
+      const [bank, setBank] = useState('')
       const [query, setQuery] = useState('')
       const [expanded, setExpanded] = useState({})
-      const all = data.items ?? []
-      const items = all.filter(item => {
-        if (category !== '' && item.category !== category) return false
-        if (mastery !== '' && item.mastery !== mastery) return false
-        if (query.trim() !== '' && !`${item.text} ${item.category} ${(item.companies ?? []).join(' ')} ${item.outline}`.toLowerCase().includes(query.trim().toLowerCase())) return false
-        return true
-      })
+      const [items, setItems] = useState([])
+      const [meta, setMeta] = useState({ total: 0, allCategories: [], allBanks: [], counts: { total: 0, preset: 0, mine: 0 } })
+      const [truncated, setTruncated] = useState(false)
+      const [loading, setLoading] = useState(true)
+      const [presets, setPresets] = useState({ banks: [], groups: [], selectedCount: 0 })
+      const [showPresets, setShowPresets] = useState(false)
+      const [presetBusy, setPresetBusy] = useState(false)
+      const ticket = useRef(0)
+
+      const loadQuestions = useCallback(async (offset, append) => {
+        const mine = ++ticket.current
+        setLoading(true)
+        try {
+          const result = await call('question.list', {
+            category, mastery, source, bank, query: query.trim(), offset, limit: QUESTION_PAGE_SIZE,
+          })
+          if (mine !== ticket.current) return
+          setItems(prev => (append ? [...prev, ...result.items] : result.items))
+          setMeta({
+            total: result.total,
+            allCategories: result.allCategories ?? [],
+            allBanks: result.allBanks ?? [],
+            counts: result.counts ?? { total: 0, preset: 0, mine: 0 },
+          })
+          setTruncated(result.truncated === true)
+        } catch (error) {
+          if (mine === ticket.current) notify({ tone: 'error', text: messageOf(error) })
+        } finally {
+          if (mine === ticket.current) setLoading(false)
+        }
+      }, [category, mastery, source, bank, query, notify])
+
+      const loadPresets = useCallback(async () => {
+        try { setPresets(await call('preset.list')) } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      }, [notify])
+
+      useEffect(() => { void loadPresets() }, [loadPresets])
+
+      useEffect(() => {
+        const timer = setTimeout(() => { void loadQuestions(0, false) }, 180)
+        return () => clearTimeout(timer)
+      }, [loadQuestions])
+
+      const toggleBank = async info => {
+        if (presetBusy) return
+        setPresetBusy(true)
+        try {
+          if (info.selected) {
+            const result = await call('preset.remove', { bankId: info.id })
+            notify({ tone: 'success', text: t('preset.removed', { title: info.title, count: result.removed }) })
+            if (bank === info.id) setBank('')
+          } else {
+            const result = await call('preset.import', { bankId: info.id })
+            notify({ tone: 'success', text: t('preset.imported', { title: info.title, added: result.added, total: result.total }) })
+          }
+          await loadPresets()
+          await loadQuestions(0, false)
+          await refresh()
+        } catch (error) {
+          notify({ tone: 'error', text: messageOf(error) })
+        } finally {
+          setPresetBusy(false)
+        }
+      }
+
+      const setAllBanks = async select => {
+        if (presetBusy) return
+        setPresetBusy(true)
+        try {
+          let changed = 0
+          for (const info of presets.banks ?? []) {
+            if (select && !info.selected) { await call('preset.import', { bankId: info.id }); changed++ }
+            if (!select && info.selected) { await call('preset.remove', { bankId: info.id }); changed++ }
+          }
+          notify({ tone: 'success', text: select ? t('preset.allImported', { count: changed }) : t('preset.allRemoved', { count: changed }) })
+          if (!select) setBank('')
+          await loadPresets()
+          await loadQuestions(0, false)
+          await refresh()
+        } catch (error) {
+          notify({ tone: 'error', text: messageOf(error) })
+        } finally {
+          setPresetBusy(false)
+        }
+      }
+
       const setQuestionMastery = (id, next) => run(async () => {
-        try { await call('question.setMastery', { id, mastery: next }); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) }
+        try {
+          await call('question.setMastery', { id, mastery: next })
+          setItems(prev => prev.map(item => (item.id === id ? { ...item, mastery: next } : item)))
+          await refresh()
+        } catch (e) { notify({ tone: 'error', text: messageOf(e) }) }
       })
+
+      const selectedBanks = (presets.banks ?? []).filter(info => info.selected)
+      const totalBanks = (presets.banks ?? []).length
+      const grouped = (presets.groups ?? []).map(group => ({ group, banks: (presets.banks ?? []).filter(info => info.group === group) }))
+      const counts = meta.counts ?? { total: 0, preset: 0, mine: 0 }
+
       return h('div', { className: 'ivw-section' },
         h('div', { className: 'ivw-toolbar' },
+          h(Button, { tone: showPresets ? 'primary' : undefined, onClick: () => setShowPresets(open => !open) },
+            `${t('preset.button')} ${presets.selectedCount ?? 0}/${totalBanks}`),
+          h('span', { className: 'ivw-hint' }, t('preset.mine', { mine: counts.mine, preset: counts.preset })),
+          h('span', { className: 'ivw-toolbar-count' }, t('preset.source'))),
+        showPresets ? h('div', { className: 'ivw-card ivw-preset-panel' },
+          h('div', { className: 'ivw-card-top' },
+            h('div', { className: 'ivw-card-title' }, t('preset.title')),
+            h('span', { className: 'ivw-spacer' }),
+            h(Button, { small: true, disabled: presetBusy || (presets.selectedCount ?? 0) === totalBanks, onClick: () => { void setAllBanks(true) } }, t('preset.selectAll')),
+            h(Button, { small: true, disabled: presetBusy || (presets.selectedCount ?? 0) === 0, onClick: () => { void setAllBanks(false) } }, t('preset.clearAll'))),
+          h('div', { className: 'ivw-hint' }, t('preset.desc')),
+          h('div', { className: 'ivw-preset-tools' },
+            h('span', { className: 'ivw-hint' }, t('preset.selected', { selected: presets.selectedCount ?? 0, total: totalBanks })),
+            presetBusy ? h('span', { className: 'ivw-hint' }, t('preset.working')) : null),
+          grouped.map(({ group, banks }) => h('div', { key: group, className: 'ivw-preset-group' },
+            h('div', { className: 'ivw-preset-group-title' }, group),
+            banks.map(info => h('label', { key: info.id, className: 'ivw-preset-bank' },
+              h('input', {
+                type: 'checkbox', checked: info.selected === true, disabled: presetBusy,
+                onChange: () => { void toggleBank(info) },
+              }),
+              h('span', { className: 'ivw-preset-bank-title' }, info.title),
+              h('span', { className: 'ivw-hint' }, t('preset.questionCount', { count: info.questionCount }))))))) : null,
+        h('div', { className: 'ivw-toolbar' },
+          h(Segmented, { value: source, onChange: setSource, options: [
+            { value: '', label: t('question.sourceAll') },
+            { value: 'preset', label: t('question.sourcePreset') },
+            { value: 'mine', label: t('question.sourceMine') },
+          ] }),
           h(Segmented, { value: mastery, onChange: setMastery, options: [
             { value: '', label: t('question.allMastery') },
             { value: 'weak', label: t('mastery.weak') },
@@ -1722,25 +1892,37 @@ window.__ModuleLoader__.load({
           ] }),
           h('select', { className: 'ivw-select ivw-select-inline', value: category, onChange: e => setCategory(e.target.value), 'aria-label': t('question.allCategories') },
             h('option', { value: '' }, t('question.allCategories')),
-            (data.allCategories ?? []).map(v => h('option', { key: v, value: v }, v))),
+            (meta.allCategories ?? []).map(v => h('option', { key: v, value: v }, v))),
+          selectedBanks.length > 0 ? h('select', { className: 'ivw-select ivw-select-inline', value: bank, onChange: e => setBank(e.target.value), 'aria-label': t('question.allBanks') },
+            h('option', { value: '' }, t('question.allBanks')),
+            selectedBanks.map(info => h('option', { key: info.id, value: info.id }, `${info.title}（${info.questionCount}）`))) : null,
           h('input', { className: 'ivw-input', style: { width: 160 }, type: 'search', value: query, placeholder: t('tab.question'), onChange: e => setQuery(e.target.value) }),
-          h('span', { className: 'ivw-toolbar-count' }, `${items.length} / ${all.length}`)),
-        items.length === 0 ? h(Empty, null, t('question.empty'))
-          : items.map(item => h('div', { key: item.id, className: 'ivw-card' },
-            h('div', { className: 'ivw-card-top' },
-              h('span', { className: 'ivw-eyebrow' }, [item.category, ...(item.companies ?? []).slice(0, 2)].filter(Boolean).join(' · ') || t('kind.mock')),
-              h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery))),
-            h('div', { className: 'ivw-card-title', style: { whiteSpace: 'normal' } }, item.text),
-            h('div', { className: 'ivw-meta' },
-              h('span', null, t('question.asked', { count: item.askedCount ?? 0 })),
-              (item.sourceRefs ?? []).slice(0, 3).map((ref, index) => h('span', { key: index }, ref.company || ref.interviewId))),
-            item.outline ? h('div', null,
-              h('button', { type: 'button', className: 'ivw-link', onClick: () => setExpanded(prev => ({ ...prev, [item.id]: !prev[item.id] })) }, expanded[item.id] ? t('question.collapse') : t('question.expand')),
-              expanded[item.id] ? h('div', { className: 'ivw-quote', style: { marginTop: 6 } }, item.outline) : null) : null,
-            h('div', { className: 'ivw-actions' },
-              h(Segmented, { value: item.mastery, onChange: next => setQuestionMastery(item.id, next), options: ['weak', 'ok', 'strong'].map(v => ({ value: v, label: t('mastery.' + v) })) }),
-              h('span', { className: 'ivw-spacer' }),
-              h(Button, { small: true, disabled: busy, onClick: () => { void run(() => send(`/weakness-drill ${item.category || item.text.slice(0, 60)}`)) } }, t('action.drill'))))))
+          h('span', { className: 'ivw-toolbar-count' }, `${items.length} / ${meta.total}`)),
+        items.length === 0 ? h(Empty, null, loading ? t('state.loading') : t('question.empty'))
+          : items.map(item => {
+            const answer = item.referenceAnswer || item.outline || ''
+            const isOpen = expanded[item.id] === true
+            return h('div', { key: item.id, className: 'ivw-card' },
+              h('div', { className: 'ivw-card-top' },
+                h('span', { className: 'ivw-eyebrow' }, [item.preset ? item.preset.bankTitle : null, item.category, ...(item.companies ?? []).slice(0, 2)].filter(Boolean).join(' · ') || t('kind.mock')),
+                item.preset ? h(Badge, { tone: ' is-busy' }, t('kind.preset')) : null,
+                h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery))),
+              h('div', { className: 'ivw-card-title', style: { whiteSpace: 'normal' } }, item.text),
+              h('div', { className: 'ivw-meta' },
+                (item.askedCount ?? 0) > 0 ? h('span', null, t('question.asked', { count: item.askedCount })) : null,
+                (item.sourceRefs ?? []).slice(0, 3).map((ref, index) => h('span', { key: index }, ref.company || ref.interviewId))),
+              answer ? h('div', null,
+                h('button', { type: 'button', className: 'ivw-link', onClick: () => setExpanded(prev => ({ ...prev, [item.id]: !prev[item.id] })) },
+                  isOpen ? t('question.collapse') : (item.referenceAnswer ? t('question.showAnswer') : t('question.expand'))),
+                isOpen ? h('div', { className: 'ivw-doc', style: { marginTop: 6 } }, h(Markdown, { text: answer })) : null) : null,
+              h('div', { className: 'ivw-actions' },
+                h(Segmented, { value: item.mastery, onChange: next => setQuestionMastery(item.id, next), options: ['weak', 'ok', 'strong'].map(v => ({ value: v, label: t('mastery.' + v) })) }),
+                h('span', { className: 'ivw-spacer' }),
+                h(Button, { small: true, disabled: busy || presetBusy, onClick: () => { void run(() => send(`/weakness-drill ${item.text.slice(0, 60)}`)) } }, t('action.drill'))))
+          }),
+        truncated ? h('div', { className: 'ivw-actions' },
+          h(Button, { disabled: loading, onClick: () => { void loadQuestions(items.length, true) } }, loading ? t('state.loading') : t('action.loadMore')),
+          h('span', { className: 'ivw-hint' }, `${items.length} / ${meta.total}`)) : null)
     }
 
     // ---- workbench page (main panel) ----
@@ -1774,7 +1956,7 @@ window.__ModuleLoader__.load({
       const refresh = useCallback(async () => {
         try {
           const [ov, listed, wk, qs, jobList] = await Promise.all([
-            call('overview'), call('items.list', {}), call('weakness.list', {}), call('question.list', {}), call('transcribe.list'),
+            call('overview'), call('items.list', {}), call('weakness.list', {}), call('question.list', { limit: 1 }), call('transcribe.list'),
           ])
           setOverview(ov)
           setItems(listed.items ?? [])
@@ -1847,7 +2029,7 @@ window.__ModuleLoader__.load({
         mock: mocks.filter(item => item.status === 'completed').length,
         prep: preps.length,
         weakness: weaknesses.items.length,
-        question: questions.items.length,
+        question: questions.total ?? (questions.items ?? []).length,
       }
       const detail = detailId === null ? null : items.find(item => item.id === detailId) ?? null
 
