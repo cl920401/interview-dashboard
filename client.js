@@ -144,6 +144,7 @@ window.__ModuleLoader__.load({
       'notice.sessionOpenFailed': '无法打开工作会话：{message}',
       'notice.sessionRebind': '已清除旧绑定，正在新建工作会话…',
       'session.label': '工作会话：{id}',
+      'session.prefix': '工作会话：',
       'session.unbound': '尚未绑定工作会话，执行任务时会自动新建并绑定一个固定会话。',
       'session.open': '打开会话',
       'session.rebind': '新建并改绑',
@@ -328,6 +329,7 @@ window.__ModuleLoader__.load({
       'notice.sessionBound': 'A new work session is now bound.',
       'notice.sessionOpenFailed': 'Could not open the work session: {message}',
       'session.label': 'Work session: {id}',
+      'session.prefix': 'Work session: ',
       'session.unbound': 'No work session bound yet. A dedicated session is created and bound automatically on first use.',
       'session.open': 'Open session',
       'session.rebind': 'New and rebind',
@@ -1010,7 +1012,7 @@ window.__ModuleLoader__.load({
           overview.topWeaknesses.length === 0 ? h('div', { className: 'ivw-hint' }, t('overview.noWeaknesses'))
             : overview.topWeaknesses.map(item => h('button', {
               key: item.id, type: 'button', className: 'ivw-row',
-              onClick: () => { if (!sessionId) return; void send(`/weakness-drill ${item.id}`) },
+              onClick: () => { void send(`/weakness-drill ${item.id}`) },
             },
             h('div', { className: 'ivw-row-main' },
               h('div', { className: 'ivw-row-title' }, item.topic),
@@ -1025,7 +1027,7 @@ window.__ModuleLoader__.load({
               h('div', { className: 'ivw-row-sub' }, [item.company, item.round, formatDate(item.createdAt)].filter(Boolean).join(' · '))),
             h(StatusBadge, { status: item.status })))) : null,
 
-        overview.draftMocks > 0 && sessionId ? h('div', { className: 'ivw-notice' }, h('span', { className: 'ivw-notice-text' }, t('mock.draftNotice'))) : null)
+        overview.draftMocks > 0 ? h('div', { className: 'ivw-notice' }, h('span', { className: 'ivw-notice-text' }, t('mock.draftNotice'))) : null)
     }
 
     // ---- resume ----
@@ -1043,7 +1045,7 @@ window.__ModuleLoader__.load({
             : await call('resume.import', { path: values.path, title: values.title })
           await refresh()
           if (result.duplicate) { notify({ tone: 'warn', text: t('notice.resumeDuplicate') }); return }
-          if (values.auto && sessionId && result.item.status !== 'ready') {
+          if (values.auto && result.item.status !== 'ready') {
             await send(`/resume-organize ${result.item.id}`)
             return
           }
@@ -1071,7 +1073,7 @@ window.__ModuleLoader__.load({
             h(Check, { label: t('label.auto'), checked: values.auto, onChange: v => setField('auto', v) }),
             h('span', { className: 'ivw-spacer' }),
             h(Button, { tone: 'primary', disabled: busy || !ready, onClick: submit }, busy ? t('action.importing') : t('action.import'))),
-          values.auto && !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null) : null,
+          ) : null,
         items.length === 0 ? h(Empty, null, t('resume.empty'))
           : h('div', { className: 'ivw-cards' }, items.map(item => h(CardButton, { key: item.id, onClick: () => openDetail(item.id) },
             h('div', { className: 'ivw-card-top' },
@@ -1083,8 +1085,8 @@ window.__ModuleLoader__.load({
             (item.profile?.stack ?? []).length > 0 ? h('div', { className: 'ivw-tags' }, item.profile.stack.slice(0, 6).map(tag => h('span', { key: tag, className: 'ivw-tag' }, tag))) : null))))
     }
 
-    function ResumeDetail({ item, sessionId, send, refresh, notify, busy, run, openDetail }) {
-      const [doc, setDoc] = useState(item.docs?.resume ? 'resume' : 'text')
+    function ResumeDetail({ item, detailDoc, sessionId, send, refresh, notify, busy, run, openDetail }) {
+      const [doc, setDoc] = useState(detailDoc && item.docs?.[detailDoc] ? detailDoc : (item.docs?.resume ? 'resume' : 'text'))
       const docs = DOC_KEYS.resume.filter(key => item.docs?.[key])
       const profile = item.profile
       return h('div', { className: 'ivw-section' },
@@ -1099,11 +1101,10 @@ window.__ModuleLoader__.load({
             (profile.stack ?? []).map(tag => h('span', { key: tag, className: 'ivw-tag' }, tag))) : null,
           (profile.highlights ?? []).length > 0 ? h('ul', { style: { margin: 0, paddingLeft: 18 } }, profile.highlights.map((line, index) => h('li', { key: index }, line))) : null) : null,
         h('div', { className: 'ivw-tab-actions' },
-          h(Button, { tone: 'primary', disabled: busy || !sessionId, onClick: () => { void run(() => send(`/resume-organize ${item.id}`)) } }, item.docs?.resume ? t('action.regenerate') : t('action.organize')),
+          h(Button, { tone: 'primary', disabled: busy, onClick: () => { void run(() => send(`/resume-organize ${item.id}`)) } }, item.docs?.resume ? t('action.regenerate') : t('action.organize')),
           item.isDefault ? null : h(Button, { disabled: busy, onClick: () => { void run(async () => { try { await call('resume.setDefault', { id: item.id }); notify({ tone: 'success', text: t('notice.planUpdated') }); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } }, t('action.setDefault')),
           h('span', { className: 'ivw-spacer' }),
           h(ConfirmButton, { tone: 'danger', label: t('action.delete'), confirmLabel: t('action.confirmDelete'), disabled: busy, onConfirm: () => { void run(async () => { try { await call('resume.remove', { id: item.id }); notify({ tone: 'success', text: t('notice.deleted') }); openDetail(null); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } })),
-        !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null,
         docs.length > 0 ? h(DocPanel, { id: item.id, docs, doc, setDoc }) : h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('state.noDoc'))))
     }
 
@@ -1126,7 +1127,7 @@ window.__ModuleLoader__.load({
               : await call('jd.import', { ...meta, path: values.path })
           await refresh()
           if (result.duplicate) { notify({ tone: 'warn', text: t('notice.jdDuplicate') }); return }
-          if (values.auto && sessionId && result.item.status !== 'analyzed') {
+          if (values.auto && result.item.status !== 'analyzed') {
             await send(`/jd-analyze ${result.item.id}`)
             return
           }
@@ -1161,7 +1162,7 @@ window.__ModuleLoader__.load({
             h(Check, { label: t('label.autoAnalyze'), checked: values.auto, onChange: v => setField('auto', v) }),
             h('span', { className: 'ivw-spacer' }),
             h(Button, { tone: 'primary', disabled: busy || !ready, onClick: submit }, busy ? t('action.importing') : t('action.import'))),
-          values.auto && !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null) : null,
+          ) : null,
         items.length === 0 ? h(Empty, null, t('jd.empty'))
           : h('div', { className: 'ivw-cards' }, items.map(item => h(CardButton, { key: item.id, onClick: () => openDetail(item.id) },
             h('div', { className: 'ivw-card-top' },
@@ -1172,8 +1173,8 @@ window.__ModuleLoader__.load({
             h('div', { className: 'ivw-card-sub' }, formatDate(item.createdAt))))))
     }
 
-    function JdDetail({ item, sessionId, send, refresh, notify, busy, run, openDetail }) {
-      const [doc, setDoc] = useState(item.docs?.analysis ? 'analysis' : 'text')
+    function JdDetail({ item, detailDoc, sessionId, send, refresh, notify, busy, run, openDetail }) {
+      const [doc, setDoc] = useState(detailDoc && item.docs?.[detailDoc] ? detailDoc : (item.docs?.analysis ? 'analysis' : 'text'))
       const docs = DOC_KEYS.jd.filter(key => item.docs?.[key])
       const summary = item.summary
       return h('div', { className: 'ivw-section' },
@@ -1188,12 +1189,11 @@ window.__ModuleLoader__.load({
           summary.focus?.length ? h('div', { className: 'ivw-hint' }, `${t('jd.focus')}：${summary.focus.join('、')}`) : null,
           summary.rounds?.length ? h('div', { className: 'ivw-hint' }, `${t('jd.rounds')}：${summary.rounds.join('、')}`) : null) : null,
         h('div', { className: 'ivw-tab-actions' },
-          h(Button, { disabled: busy || !sessionId, onClick: () => { void run(() => send(`/jd-analyze ${item.id}`)) } }, item.docs?.analysis ? t('action.reanalyze') : t('action.analyze')),
-          h(Button, { tone: 'primary', disabled: busy || !sessionId, onClick: () => { void run(() => send(`/interview-prep ${item.id}`)) } }, t('action.makeOutline')),
-          h(Button, { disabled: busy || !sessionId, onClick: () => { void run(() => send(`/mock-interview ${item.id}`)) } }, t('action.targetMock')),
+          h(Button, { disabled: busy, onClick: () => { void run(() => send(`/jd-analyze ${item.id}`)) } }, item.docs?.analysis ? t('action.reanalyze') : t('action.analyze')),
+          h(Button, { tone: 'primary', disabled: busy, onClick: () => { void run(() => send(`/interview-prep ${item.id}`)) } }, t('action.makeOutline')),
+          h(Button, { disabled: busy, onClick: () => { void run(() => send(`/mock-interview ${item.id}`)) } }, t('action.targetMock')),
           h('span', { className: 'ivw-spacer' }),
           h(ConfirmButton, { tone: 'danger', label: t('action.delete'), confirmLabel: t('action.confirmDelete'), disabled: busy, onConfirm: () => { void run(async () => { try { await call('jd.remove', { id: item.id }); notify({ tone: 'success', text: t('notice.deleted') }); openDetail(null); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } })),
-        !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null,
         docs.length > 0 ? h(DocPanel, { id: item.id, docs, doc, setDoc }) : h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('state.noDoc'))))
     }
 
@@ -1262,7 +1262,7 @@ window.__ModuleLoader__.load({
               : await call('interview.importNotes', { ...meta, path: notes.path })
           await refresh()
           if (result.duplicate) { notify({ tone: 'warn', text: t('notice.notesDuplicate') }); return }
-          if (notes.auto && sessionId) { await send(`/interview-organize ${result.item.id}`); return }
+          if (notes.auto) { await send(`/interview-organize ${result.item.id}`); return }
           notify({ tone: result.warning ? 'warn' : 'success', text: result.warning || t('notice.notesImported') })
         } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setProgress(null) }
       })
@@ -1323,7 +1323,7 @@ window.__ModuleLoader__.load({
             h('span', { className: 'ivw-hint' }, t('interview.notesHint')),
             h('span', { className: 'ivw-spacer' }),
             h(Button, { tone: 'primary', disabled: busy || !notesReady, onClick: submitNotes }, busy ? t('action.importing') : t('action.import'))),
-          notes.auto && !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null) : null,
+          ) : null,
         h(JobsPanel, { jobs, notify, refresh }),
         items.length === 0 ? h(Empty, null, t('interview.empty'))
           : h('div', { className: 'ivw-cards' }, items.map(item => h(CardButton, { key: item.id, onClick: () => openDetail(item.id) },
@@ -1335,12 +1335,15 @@ window.__ModuleLoader__.load({
             h('div', { className: 'ivw-tags' }, DOC_KEYS.interview.filter(key => item.docs?.[key]).map(key => h('span', { key, className: 'ivw-tag' }, t('doc.' + key))))))))
     }
 
-    function InterviewDetail({ item, sessionId, send, refresh, notify, busy, run, openDetail }) {
+    function InterviewDetail({ item, detailDoc, sessionId, send, refresh, notify, busy, run, openDetail }) {
       const audioRef = useRef(null)
       const [audioError, setAudioError] = useState(false)
       const order = item.inputType === 'audio' ? ['transcript', 'analysis', 'raw'] : ['analysis', 'notes', 'transcript']
       const docs = order.filter(key => item.docs?.[key])
-      const [doc, setDoc] = useState(() => (item.inputType === 'audio' ? (item.docs?.transcript ? 'transcript' : item.docs?.analysis ? 'analysis' : 'raw') : (item.docs?.analysis ? 'analysis' : item.docs?.notes ? 'notes' : 'transcript')))
+      const [doc, setDoc] = useState(() => {
+        if (detailDoc && item.docs?.[detailDoc]) return detailDoc
+        return item.inputType === 'audio' ? (item.docs?.transcript ? 'transcript' : item.docs?.analysis ? 'analysis' : 'raw') : (item.docs?.analysis ? 'analysis' : item.docs?.notes ? 'notes' : 'transcript')
+      })
       const seek = item.inputType === 'audio'
         ? seconds => {
           const element = audioRef.current
@@ -1376,11 +1379,10 @@ window.__ModuleLoader__.load({
           }),
           audioError ? h('div', { className: 'ivw-hint' }, t('audio.error')) : h('div', { className: 'ivw-hint' }, t('audio.hint'))) : null,
         h('div', { className: 'ivw-tab-actions' },
-          canOrganize ? h(Button, { tone: 'primary', disabled: busy || !sessionId, onClick: () => { void run(() => send(`/interview-organize ${item.id}`)) } }, item.docs?.analysis ? t('action.regenerate') : item.inputType === 'audio' ? t('action.makeTranscript') : t('action.makeAnalysis')) : null,
+          canOrganize ? h(Button, { tone: 'primary', disabled: busy, onClick: () => { void run(() => send(`/interview-organize ${item.id}`)) } }, item.docs?.analysis ? t('action.regenerate') : item.inputType === 'audio' ? t('action.makeTranscript') : t('action.makeAnalysis')) : null,
           item.inputType === 'audio' ? h(Button, { disabled: busy, onClick: retranscribe }, t('action.retranscribe')) : null,
           h('span', { className: 'ivw-spacer' }),
           h(ConfirmButton, { tone: 'danger', label: t('action.delete'), confirmLabel: t('action.confirmDelete'), disabled: busy, onConfirm: () => { void run(async () => { try { await call('interview.remove', { id: item.id }); notify({ tone: 'success', text: t('notice.deleted') }); openDetail(null); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } })),
-        !sessionId && canOrganize ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null,
         item.inputType === 'audio' && !item.docs?.raw ? h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('state.noDoc'))) : null,
         docs.length > 0 ? h(DocPanel, { id: item.id, docs, doc, setDoc, onSeek: seek }) : null)
     }
@@ -1439,12 +1441,12 @@ window.__ModuleLoader__.load({
           drafts.length > 0 ? h('div', { className: 'ivw-hint' }, t('mock.draftNotice')) : null,
           h('div', { className: 'ivw-actions' },
             h('span', { className: 'ivw-spacer' }),
-            h(Button, { tone: 'primary', disabled: busy || !sessionId, onClick: submit }, busy ? t('action.importing') : t('action.startMock'))),
-          !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null) : null,
+            h(Button, { tone: 'primary', disabled: busy, onClick: submit }, busy ? t('action.importing') : t('action.startMock'))),
+          ) : null,
         drafts.map(draft => h('div', { key: draft.id, className: 'ivw-card' },
           h('div', { className: 'ivw-card-top' }, h('div', { className: 'ivw-card-title' }, draft.title), h(Badge, { tone: ' is-busy' }, t('status.draft'))),
           h('div', { className: 'ivw-hint' }, t('mock.draftNotice')),
-          h('div', { className: 'ivw-actions' }, h(Button, { tone: 'primary', disabled: !sessionId, onClick: () => { void run(() => send(`/mock-interview ${draft.id}`)) } }, t('action.continueMock'))))),
+          h('div', { className: 'ivw-actions' }, h(Button, { tone: 'primary', disabled: busy, onClick: () => { void run(() => send(`/mock-interview ${draft.id}`)) } }, t('action.continueMock'))))),
         completed.length === 0 ? (drafts.length === 0 ? h(Empty, null, t('mock.empty')) : null)
           : h('div', { className: 'ivw-cards' }, completed.map(item => h(CardButton, { key: item.id, onClick: () => openDetail(item.id) },
             h('div', { className: 'ivw-card-top' },
@@ -1456,8 +1458,8 @@ window.__ModuleLoader__.load({
             (item.techScope ?? []).length > 0 ? h('div', { className: 'ivw-tags' }, item.techScope.slice(0, 6).map(tag => h('span', { key: tag, className: 'ivw-tag' }, tag))) : null))))
     }
 
-    function MockDetail({ item, jds, preps, sessionId, send, refresh, notify, busy, run, openDetail }) {
-      const [doc, setDoc] = useState(item.docs?.evaluation ? 'evaluation' : 'record')
+    function MockDetail({ item, detailDoc, jds, preps, sessionId, send, refresh, notify, busy, run, openDetail }) {
+      const [doc, setDoc] = useState(detailDoc && item.docs?.[detailDoc] ? detailDoc : (item.docs?.evaluation ? 'evaluation' : 'record'))
       const docs = DOC_KEYS.mock.filter(key => item.docs?.[key])
       const jd = jds.find(entry => entry.id === item.jdId)
       const prep = preps.find(entry => entry.id === item.prepId)
@@ -1486,10 +1488,9 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ivw-hint' }, t('mock.scope')),
           h('div', { className: 'ivw-tags' }, item.techScope.map(tag => h('span', { key: tag, className: 'ivw-tag' }, tag)))) : null,
         h('div', { className: 'ivw-tab-actions' },
-          h(Button, { tone: 'primary', disabled: busy || !sessionId, onClick: again }, t('action.newMock')),
+          h(Button, { tone: 'primary', disabled: busy, onClick: again }, t('action.newMock')),
           h('span', { className: 'ivw-spacer' }),
           h(ConfirmButton, { tone: 'danger', label: t('action.delete'), confirmLabel: t('action.confirmDelete'), disabled: busy, onConfirm: () => { void run(async () => { try { await call('mock.remove', { id: item.id }); notify({ tone: 'success', text: t('notice.deleted') }); openDetail(null); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } })),
-        !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null,
         h(DocPanel, { id: item.id, docs, doc, setDoc }))
     }
 
@@ -1534,7 +1535,7 @@ window.__ModuleLoader__.load({
             h(Check, { label: t('label.auto'), checked: values.auto, onChange: v => setField('auto', v) }),
             h('span', { className: 'ivw-spacer' }),
             h(Button, { tone: 'primary', disabled: busy || !ready, onClick: submit }, busy ? t('action.importing') : t('action.import'))),
-          values.auto && !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null) : null,
+          ) : null,
         items.length === 0 ? h(Empty, null, t('prep.empty'))
           : h('div', { className: 'ivw-cards' }, items.map(item => {
             const info = countdownInfo(item.interviewAt)
@@ -1550,9 +1551,10 @@ window.__ModuleLoader__.load({
           })))
     }
 
-    function PrepDetail({ item, jds, sessionId, send, refresh, notify, busy, run, openDetail }) {
+    function PrepDetail({ item, detailDoc, jds, sessionId, send, refresh, notify, busy, run, openDetail }) {
       const docs = DOC_KEYS.prep.filter(key => item.docs?.[key])
       const [doc, setDoc] = useState(() => {
+        if (detailDoc && item.docs?.[detailDoc]) return detailDoc
         for (const key of DOC_KEYS.prep) if (item.docs?.[key]) return key
         return 'outline'
       })
@@ -1608,12 +1610,11 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ivw-card-top' }, h('span', null, t('prep.progress', { done: stats.done, total: stats.total })), h('span', { className: 'ivw-spacer' }), h('span', { className: 'ivw-hint' }, `${stats.percent}%`)),
           h(Progress, { percent: stats.percent })),
         h('div', { className: 'ivw-tab-actions' },
-          h(Button, { tone: 'primary', disabled: busy || !sessionId, onClick: () => { void run(() => send(`/interview-prep ${item.id}`)) } }, docs.length > 0 ? t('action.refreshOutline') : t('action.makeOutline')),
-          h(Button, { disabled: busy || !sessionId, onClick: () => { void run(() => send(`/mock-interview ${item.id}`)) } }, t('action.targetMock')),
+          h(Button, { tone: 'primary', disabled: busy, onClick: () => { void run(() => send(`/interview-prep ${item.id}`)) } }, docs.length > 0 ? t('action.refreshOutline') : t('action.makeOutline')),
+          h(Button, { disabled: busy, onClick: () => { void run(() => send(`/mock-interview ${item.id}`)) } }, t('action.targetMock')),
           h(Button, { disabled: busy, onClick: toggleStatus }, item.status === 'done' ? t('action.toggleOpen') : t('action.toggleDone')),
           h('span', { className: 'ivw-spacer' }),
           h(ConfirmButton, { tone: 'danger', label: t('action.delete'), confirmLabel: t('action.confirmDelete'), disabled: busy, onConfirm: () => { void run(async () => { try { await call('prep.remove', { id: item.id }); notify({ tone: 'success', text: t('notice.deleted') }); openDetail(null); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } })),
-        !sessionId ? h('div', { className: 'ivw-hint' }, t('state.noSession')) : null,
         h('div', { className: 'ivw-section' },
           h('div', { className: 'ivw-card-title' }, t('prep.plan')),
           groups.length === 0 ? h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('prep.planEmpty')))
@@ -1683,7 +1684,7 @@ window.__ModuleLoader__.load({
               h(Segmented, { value: item.status, onChange: next => setWeaknessStatus(item.id, next), options: ['open', 'practicing', 'mastered'].map(v => ({ value: v, label: t('weakness.' + v) })) }),
               h('span', { className: 'ivw-hint' }, t('weakness.practice', { count: item.practiceCount ?? 0 })),
               h('span', { className: 'ivw-spacer' }),
-              h(Button, { small: true, tone: 'primary', disabled: busy || !sessionId, onClick: () => { void run(() => send(`/weakness-drill ${item.id}`)) } }, t('action.drill'))))))
+              h(Button, { small: true, tone: 'primary', disabled: busy, onClick: () => { void run(() => send(`/weakness-drill ${item.id}`)) } }, t('action.drill'))))))
     }
 
     // ---- question bank ----
@@ -1730,17 +1731,19 @@ window.__ModuleLoader__.load({
             h('div', { className: 'ivw-actions' },
               h(Segmented, { value: item.mastery, onChange: next => setQuestionMastery(item.id, next), options: ['weak', 'ok', 'strong'].map(v => ({ value: v, label: t('mastery.' + v) })) }),
               h('span', { className: 'ivw-spacer' }),
-              sessionId ? h(Button, { small: true, disabled: busy, onClick: () => { void run(() => send(`/weakness-drill ${item.category || item.text.slice(0, 60)}`)) } }, t('action.drill')) : null))))
+              h(Button, { small: true, disabled: busy, onClick: () => { void run(() => send(`/weakness-drill ${item.category || item.text.slice(0, 60)}`)) } }, t('action.drill'))))))
     }
 
-    // ---- panel ----
+    // ---- workbench page (main panel) ----
     const DETAIL_COMPONENTS = { resume: ResumeDetail, jd: JdDetail, interview: InterviewDetail, mock: MockDetail, prep: PrepDetail }
 
     function Panel() {
-      const open = useStore(s => s.open)
       const tab = useStore(s => s.tab)
-      const sessionId = useStore(s => s.sessionId)
       useStore(s => s.localeRev)
+      const boundSessionId = useStore(s => s.boundSessionId)
+      const boundAt = useStore(s => s.boundAt)
+      const bindingLoaded = useStore(s => s.bindingLoaded)
+      const autoNotice = useStore(s => s.autoNotice)
       const [overview, setOverview] = useState(null)
       const [items, setItems] = useState([])
       const [weaknesses, setWeaknesses] = useState({ items: [], allTags: [], counts: {} })
@@ -1751,7 +1754,6 @@ window.__ModuleLoader__.load({
       const [detailId, setDetailId] = useState(null)
       const [detailDoc, setDetailDoc] = useState(null)
       const [busy, run] = useBusy()
-      const panelRef = useRef(null)
       const noticeTimer = useRef(null)
 
       const notify = useCallback(entry => {
@@ -1776,63 +1778,54 @@ window.__ModuleLoader__.load({
         }
       }, [])
 
-      useEffect(() => { void refresh() }, [refresh])
-      useEffect(() => { if (open) void refresh() }, [open, refresh])
       useEffect(() => {
-        if (!open) return undefined
-        const onKey = event => { if (event.key === 'Escape') store.set({ open: false }) }
-        window.addEventListener('keydown', onKey)
-        return () => window.removeEventListener('keydown', onKey)
-      }, [open])
-      const hasActive = jobs.some(job => job.active)
-      useEffect(() => {
-        if (!open && !hasActive && AUTO_QUEUE.size === 0) return undefined
-        const timer = setInterval(() => { void refresh() }, hasActive ? 1500 : 4000)
-        return () => clearInterval(timer)
-      }, [open, hasActive, refresh])
-
-      const sessionRef = useRef(sessionId)
-      sessionRef.current = sessionId
-      useEffect(() => {
-        for (const job of jobs) {
-          if (!AUTO_QUEUE.has(job.itemId)) continue
-          if (job.phase === 'done') {
-            AUTO_QUEUE.delete(job.itemId)
-            const sid = sessionRef.current
-            if (sid) {
-              runInSession(sid, `/interview-organize ${job.itemId}`).then(
-                text => notify({ tone: 'success', text: text || t('notice.autoOrganize') }),
-                err => notify({ tone: 'error', text: t('notice.autoOrganizeFailed', { message: messageOf(err) }) }),
-              )
-            } else {
-              notify({ tone: 'warn', text: t('state.noSession') })
-            }
-          } else if (job.phase === 'failed' || job.phase === 'cancelled') {
-            AUTO_QUEUE.delete(job.itemId)
-          }
-        }
-      }, [jobs, notify])
+        void loadBinding()
+        void refresh()
+      }, [refresh])
 
       useEffect(() => () => { if (noticeTimer.current) clearTimeout(noticeTimer.current) }, [])
 
+      useEffect(() => {
+        if (!autoNotice) return
+        notify({ tone: autoNotice.tone, text: autoNotice.text })
+        store.set({ autoNotice: null })
+      }, [autoNotice, notify])
+
+      const hasActive = jobs.some(job => job.active)
+      useEffect(() => {
+        if (!hasActive) return undefined
+        const timer = setInterval(() => { void refresh() }, 1500)
+        return () => clearInterval(timer)
+      }, [hasActive, refresh])
+
       const send = useCallback(async line => {
-        const sid = sessionRef.current
-        if (!sid) { notify({ tone: 'error', text: t('notice.noSession') }); throw new Error(t('notice.noSession')) }
         try {
-          const text = await runInSession(sid, line)
-          notify({ tone: 'success', text: text || t('notice.sent') })
-          store.set({ open: false })
-          return text
+          const result = await sendToWorkSession(line)
+          notify({ tone: 'success', text: result.text || t('notice.sent') })
+          return result.text
         } catch (error) {
           notify({ tone: 'error', text: messageOf(error) })
           return null
         }
       }, [notify])
 
-      const openTab = name => { setDetailId(null); setDetailDoc(null); store.set({ tab: name }) }
-      const openDetail = (id, doc) => { setDetailId(id); setDetailDoc(doc ?? null); if (id !== null && id !== undefined) store.set({ open: true }) }
+      const rebind = useCallback(() => run(async () => {
+        try {
+          await clearBinding()
+          notify({ tone: 'info', text: t('notice.sessionRebind') })
+          await ensureWorkSession()
+        } catch (error) {
+          notify({ tone: 'error', text: messageOf(error) })
+        }
+      }), [notify, run])
 
-      if (!open) return null
+      const openBound = () => {
+        if (boundSessionId === '') return
+        openSessionView(boundSessionId)
+      }
+
+      const openTab = name => { setDetailId(null); setDetailDoc(null); store.set({ tab: name }) }
+      const openDetail = (id, doc) => { setDetailId(id); setDetailDoc(doc ?? null) }
 
       const byKind = kind => items.filter(item => item.kind === kind)
       const resumes = byKind('resume')
@@ -1848,65 +1841,107 @@ window.__ModuleLoader__.load({
         question: questions.items.length,
       }
       const detail = detailId === null ? null : items.find(item => item.id === detailId) ?? null
-      Body: {
-        if (detail !== null) {
-          const Detail = DETAIL_COMPONENTS[detail.kind]
-          return h('div', { className: 'ivw-overlay' },
-            h('div', { className: 'ivw-backdrop', onClick: () => store.set({ open: false }) }),
-            h('aside', { className: 'ivw-panel', role: 'dialog', 'aria-modal': true, 'aria-label': t('panel.title'), tabIndex: -1, ref: panelRef },
-              h('div', { className: 'ivw-header' },
-                h(Button, { small: true, onClick: () => { setDetailId(null); setDetailDoc(null) } }, t('action.back')),
-                h(Icon, null),
-                h('div', { className: 'ivw-title' }, t('panel.title')),
-                h('span', { className: 'ivw-spacer' }),
-                h(Button, { small: true, onClick: () => { void refresh() } }, t('panel.refresh')),
-                h(Button, { small: true, onClick: () => store.set({ open: false }) }, t('panel.close'))),
-              error ? h('div', { className: 'ivw-notice is-error', role: 'alert' }, h('span', { className: 'ivw-notice-text' }, error)) : null,
-              notice ? h('div', { className: 'ivw-notice is-' + (notice.tone || 'info'), role: notice.tone === 'error' ? 'alert' : 'status' }, h('span', { className: 'ivw-notice-text' }, notice.text)) : null,
-              h('div', { className: 'ivw-body' },
-                h('div', { className: 'ivw-section' },
-                  h(Detail, {
-                    key: detail.id + ':' + (detailDoc ?? ''), item: detail, detailDoc, sessionId, send, refresh, notify, busy, run, openDetail, jds, preps, resumes,
-                  })))))
-        }
-        let content
-        if (tab === 'resume') content = h(ResumeTab, { items: resumes, sessionId, send, refresh, notify, openDetail, busy, run })
-        else if (tab === 'jd') content = h(JdTab, { items: jds, sessionId, send, refresh, notify, openDetail, busy, run })
-        else if (tab === 'interview') content = h(InterviewTab, { items: interviews, jobs, sessionId, send, refresh, notify, openDetail, busy, run })
-        else if (tab === 'mock') content = h(MockTab, { items: mocks, resumes, jds, sessionId, send, refresh, notify, openDetail, busy, run })
-        else if (tab === 'prep') content = h(PrepTab, { items: preps, jds, sessionId, send, refresh, notify, openDetail, busy, run })
-        else if (tab === 'weakness') content = h(WeaknessTab, { data: weaknesses, sessionId, send, refresh, notify, busy, run })
-        else if (tab === 'question') content = h(QuestionTab, { data: questions, sessionId, send, refresh, notify, busy, run })
-        else content = h(OverviewTab, { overview, openTab, openDetail, send, sessionId, refresh })
-        return h('div', { className: 'ivw-overlay' },
-          h('div', { className: 'ivw-backdrop', onClick: () => store.set({ open: false }) }),
-          h('aside', { className: 'ivw-panel', role: 'dialog', 'aria-modal': true, 'aria-label': t('panel.title'), tabIndex: -1, ref: panelRef },
-            h('div', { className: 'ivw-header' },
-              h(Icon, null),
-              h('div', { className: 'ivw-title' }, t('panel.title')),
-              h('span', { className: 'ivw-spacer' }),
-              h(Button, { small: true, onClick: () => { void refresh() } }, t('panel.refresh')),
-              h(Button, { small: true, onClick: () => store.set({ open: false }) }, t('panel.close'))),
-            h(TabBar, { tab, counts, onSelect: openTab }),
-            error ? h('div', { className: 'ivw-notice is-error', role: 'alert' }, h('span', { className: 'ivw-notice-text' }, error)) : null,
-            notice ? h('div', { className: 'ivw-notice is-' + (notice.tone || 'info'), role: notice.tone === 'error' ? 'alert' : 'status' }, h('span', { className: 'ivw-notice-text' }, notice.text)) : null,
-            h('div', { className: 'ivw-body' }, content)))
+
+      const pageTop = h('div', { className: 'ivw-page-top' },
+        detail !== null ? h(Button, { small: true, onClick: () => { setDetailId(null); setDetailDoc(null) } }, t('action.back')) : null,
+        h(Icon, null),
+        h('div', { className: 'ivw-title' }, detail !== null ? (detail.title || detail.id) : t('panel.title')),
+        h('span', { className: 'ivw-spacer' }),
+        h(Button, { small: true, onClick: () => { void refresh() } }, t('panel.refresh')))
+
+      const sessionBar = h('div', { className: 'ivw-sessionbar' },
+        boundSessionId !== ''
+          ? [
+            h('span', { key: 'prefix' }, t('session.prefix')),
+            h('span', { key: 'id', className: 'ivw-session-id', title: boundSessionId }, boundSessionId),
+            h(Button, { key: 'open', small: true, onClick: openBound }, t('session.open')),
+            h(Button, { key: 'rebind', small: true, disabled: busy, onClick: rebind }, t('session.rebind')),
+            boundAt ? h('span', { key: 'at' }, t('session.boundAt', { date: formatDateTime(boundAt) })) : null,
+          ]
+          : h('span', null, bindingLoaded ? t('session.unbound') : t('state.loading')))
+
+      const notices = [
+        error ? h('div', { key: 'error', className: 'ivw-notice is-error', role: 'alert' }, h('span', { className: 'ivw-notice-text' }, error)) : null,
+        notice ? h('div', { key: 'notice', className: 'ivw-notice is-' + (notice.tone || 'info'), role: notice.tone === 'error' ? 'alert' : 'status' }, h('span', { className: 'ivw-notice-text' }, notice.text)) : null,
+      ]
+
+      if (detail !== null) {
+        const Detail = DETAIL_COMPONENTS[detail.kind]
+        return h('div', { className: 'ivw-page', role: 'region', 'aria-label': t('panel.title') },
+          h('div', { className: 'ivw-page-head' }, pageTop, sessionBar, notices),
+          h('div', { className: 'ivw-page-body' },
+            h('div', { className: 'ivw-section' },
+              h(Detail, {
+                key: detail.id + ':' + (detailDoc ?? ''), item: detail, detailDoc, sessionId: boundSessionId, send, refresh, notify, busy, run, openDetail, jds, preps, resumes,
+              }))))
       }
+
+      let content
+      if (tab === 'resume') content = h(ResumeTab, { items: resumes, sessionId: boundSessionId, send, refresh, notify, openDetail, busy, run })
+      else if (tab === 'jd') content = h(JdTab, { items: jds, sessionId: boundSessionId, send, refresh, notify, openDetail, busy, run })
+      else if (tab === 'interview') content = h(InterviewTab, { items: interviews, jobs, sessionId: boundSessionId, send, refresh, notify, openDetail, busy, run })
+      else if (tab === 'mock') content = h(MockTab, { items: mocks, resumes, jds, sessionId: boundSessionId, send, refresh, notify, openDetail, busy, run })
+      else if (tab === 'prep') content = h(PrepTab, { items: preps, jds, sessionId: boundSessionId, send, refresh, notify, openDetail, busy, run })
+      else if (tab === 'weakness') content = h(WeaknessTab, { data: weaknesses, sessionId: boundSessionId, send, refresh, notify, busy, run })
+      else if (tab === 'question') content = h(QuestionTab, { data: questions, sessionId: boundSessionId, send, refresh, notify, busy, run })
+      else content = h(OverviewTab, { overview, openTab, openDetail, send, sessionId: boundSessionId, refresh })
+
+      return h('div', { className: 'ivw-page', role: 'region', 'aria-label': t('panel.title') },
+        h('div', { className: 'ivw-page-head' },
+          pageTop,
+          sessionBar,
+          h(TabBar, { tab, counts, onSelect: openTab }),
+          notices),
+        h('div', { className: 'ivw-page-body' }, content))
     }
 
-    // ---- slot entries: sidebar entry + hidden session bridge ----
-    function FooterAction({ wide }) {
-      const open = useStore(s => s.open)
-      useStore(s => s.localeRev)
-      return h('button', {
-        type: 'button',
-        className: 'ivw-nav-btn' + (open ? ' is-active' : ''),
-        title: t('entry.title'),
-        'aria-expanded': open,
-        onClick: () => store.set({ open: !open }),
-      }, h(Icon, null), wide ? h('span', null, t('entry.label')) : null)
+    /** Global background watcher: finishes auto-organizing audio interviews even when the workbench page is closed. */
+    function AutoOrganizer() {
+      useEffect(() => {
+        let stopped = false
+        let running = false
+        const tick = async () => {
+          if (running || AUTO_QUEUE.size === 0) return
+          running = true
+          try {
+            const jobs = await call('transcribe.list')
+            for (const job of jobs) {
+              if (stopped || !AUTO_QUEUE.has(job.itemId)) continue
+              if (job.phase === 'done') {
+                AUTO_QUEUE.delete(job.itemId)
+                try {
+                  const result = await sendToWorkSession(`/interview-organize ${job.itemId}`, { open: false })
+                  store.set({ autoNotice: { id: Date.now(), tone: 'success', text: result.text || t('notice.autoOrganize') } })
+                } catch (error) {
+                  store.set({ autoNotice: { id: Date.now(), tone: 'error', text: t('notice.autoOrganizeFailed', { message: messageOf(error) }) } })
+                }
+              } else if (job.phase === 'failed' || job.phase === 'cancelled') {
+                AUTO_QUEUE.delete(job.itemId)
+              }
+            }
+          } catch {
+            // Host not ready yet; try again on the next tick.
+          } finally {
+            running = false
+          }
+        }
+        const timer = setInterval(() => { void tick() }, 2000)
+        void tick()
+        return () => { stopped = true; clearInterval(timer) }
+      }, [])
+      return null
     }
 
+    function WorkbenchIcon({ size = 16 }) {
+      return h('svg', {
+        viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor',
+        strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+      },
+      h('rect', { x: 3, y: 4, width: 18, height: 16, rx: 3 }),
+      h('path', { d: 'M7 9h10M7 13h6M7 17h4' }))
+    }
+
+    /** Hidden bridge: captures the session id of whichever conversation view is mounted (used when creating the bound session). */
     function SessionBridge({ sessionId }) {
       useEffect(() => {
         if (!sessionId) return undefined
@@ -1915,7 +1950,7 @@ window.__ModuleLoader__.load({
           if (store.get().sessionId === sessionId) store.set({ sessionId: null })
         }
       }, [sessionId])
-      return null
+      return h('span', { style: { display: 'none' }, 'aria-hidden': true })
     }
 
     return {
@@ -1935,22 +1970,28 @@ window.__ModuleLoader__.load({
           return () => { tag.remove() }
         }, 'interview-workbench: styles')
 
-        ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
-          name: 'sidebar.footer.action',
+        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+          name: 'sidebar.panellist',
           id: 'interview-workbench',
           order: 20,
           label: () => t('entry.label'),
-        }, FooterAction))
+          locale: NS,
+        }, (owner = {}) => h(WorkbenchIcon, { size: owner.size ?? 16, active: owner.active === true })))
+        ctx.slots.inject('main', () => ctx.slots.register({
+          name: 'main',
+          key: 'interview-workbench',
+          locale: NS,
+        }, Panel))
+        ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+          name: 'shell.overlay',
+          id: 'interview-workbench-auto',
+          order: 20,
+        }, AutoOrganizer))
         ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
           name: 'conversation.input.left',
           id: 'interview-workbench-session-bridge',
           order: 100,
         }, SessionBridge))
-        ctx.slots.inject('shell.overlay', () => ctx.slots.register({
-          name: 'shell.overlay',
-          id: 'interview-workbench-panel',
-          order: 20,
-        }, Panel))
       },
     }
   },
