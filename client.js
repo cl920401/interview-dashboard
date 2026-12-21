@@ -158,6 +158,8 @@ window.__ModuleLoader__.load({
       'label.round': '轮次（可选，例如 一面）',
       'label.date': '面试日期（可选）',
       'label.language': '识别语言',
+      'import.autoHint': '导入后会自动执行一次整理，结果和进度在绑定会话中查看。',
+      'import.autoAudioHint': '导入后自动转写，识别完成会自动执行一次整理。',
       'label.auto': '导入后自动发到当前会话整理',
       'label.autoAnalyze': '导入后自动分析',
       'label.autoOrganize': '识别完成后自动整理',
@@ -306,6 +308,8 @@ window.__ModuleLoader__.load({
       'action.makeTranscript': 'Organize transcript & analysis',
       'action.startMock': 'Start mock interview',
       'action.drill': 'Practice',
+      'import.autoHint': 'After import, organizing runs once automatically; progress is shown in the bound session.',
+      'import.autoAudioHint': 'After import, transcription starts automatically and organizing runs once when it finishes.',
       'file.choose': 'Choose file',
       'file.change': 'Change file',
       'file.clear': 'Remove',
@@ -1033,7 +1037,7 @@ window.__ModuleLoader__.load({
     // ---- resume ----
     function ResumeTab({ items, sessionId, send, refresh, notify, openDetail, busy, run }) {
       const [showForm, setShowForm] = useState(false)
-      const [values, setValues] = useState({ file: null, path: '', showPath: false, title: '', auto: true })
+      const [values, setValues] = useState({ file: null, path: '', showPath: false, title: '' })
       const [progress, setProgress] = useState(null)
       const setField = (key, value) => setValues(prev => ({ ...prev, [key]: value }))
       const ready = values.file !== null || values.path.trim() !== ''
@@ -1044,12 +1048,13 @@ window.__ModuleLoader__.load({
             ? await uploadFile(values.file, 'resume', { title: values.title }, value => setProgress(value))
             : await call('resume.import', { path: values.path, title: values.title })
           await refresh()
-          if (result.duplicate) { notify({ tone: 'warn', text: t('notice.resumeDuplicate') }); return }
-          if (values.auto && result.item.status !== 'ready') {
-            await send(`/resume-organize ${result.item.id}`)
+          if (result.duplicate) {
+            if (result.item.status !== 'ready') { await send(`/resume-organize ${result.item.id}`); return }
+            notify({ tone: 'warn', text: t('notice.resumeDuplicate') })
             return
           }
-          notify({ tone: result.warning ? 'warn' : 'success', text: result.warning || t('notice.resumeImported') })
+          // Every successful import is organized exactly once right away.
+          await send(`/resume-organize ${result.item.id}`)
         } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setProgress(null) }
       })
       return h('div', { className: 'ivw-section' },
@@ -1070,7 +1075,7 @@ window.__ModuleLoader__.load({
           h(Field, { label: t('label.title'), value: values.title, onChange: v => setField('title', v) }),
           h(UploadProgress, { progress }),
           h('div', { className: 'ivw-actions' },
-            h(Check, { label: t('label.auto'), checked: values.auto, onChange: v => setField('auto', v) }),
+            h('span', { className: 'ivw-hint' }, t('import.autoHint')),
             h('span', { className: 'ivw-spacer' }),
             h(Button, { tone: 'primary', disabled: busy || !ready, onClick: submit }, busy ? t('action.importing') : t('action.import'))),
           ) : null,
@@ -1112,7 +1117,7 @@ window.__ModuleLoader__.load({
     function JdTab({ items, sessionId, send, refresh, notify, openDetail, busy, run }) {
       const [showForm, setShowForm] = useState(false)
       const [mode, setMode] = useState('text')
-      const [values, setValues] = useState({ text: '', file: null, path: '', showPath: false, company: '', role: '', title: '', auto: true })
+      const [values, setValues] = useState({ text: '', file: null, path: '', showPath: false, company: '', role: '', title: '' })
       const [progress, setProgress] = useState(null)
       const setField = (key, value) => setValues(prev => ({ ...prev, [key]: value }))
       const ready = mode === 'text' ? values.text.trim() !== '' : (values.file !== null || values.path.trim() !== '')
@@ -1126,12 +1131,13 @@ window.__ModuleLoader__.load({
               ? await uploadFile(values.file, 'jd', meta, value => setProgress(value))
               : await call('jd.import', { ...meta, path: values.path })
           await refresh()
-          if (result.duplicate) { notify({ tone: 'warn', text: t('notice.jdDuplicate') }); return }
-          if (values.auto && result.item.status !== 'analyzed') {
-            await send(`/jd-analyze ${result.item.id}`)
+          if (result.duplicate) {
+            if (result.item.status !== 'analyzed') { await send(`/jd-analyze ${result.item.id}`); return }
+            notify({ tone: 'warn', text: t('notice.jdDuplicate') })
             return
           }
-          notify({ tone: result.warning ? 'warn' : 'success', text: result.warning || t('notice.jdImported') })
+          // Every successful import is analyzed exactly once right away.
+          await send(`/jd-analyze ${result.item.id}`)
         } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setProgress(null) }
       })
       return h('div', { className: 'ivw-section' },
@@ -1159,7 +1165,7 @@ window.__ModuleLoader__.load({
             h(Field, { label: t('label.title'), value: values.title, onChange: v => setField('title', v) })),
           h(UploadProgress, { progress }),
           h('div', { className: 'ivw-actions' },
-            h(Check, { label: t('label.autoAnalyze'), checked: values.auto, onChange: v => setField('auto', v) }),
+            h('span', { className: 'ivw-hint' }, t('import.autoHint')),
             h('span', { className: 'ivw-spacer' }),
             h(Button, { tone: 'primary', disabled: busy || !ready, onClick: submit }, busy ? t('action.importing') : t('action.import'))),
           ) : null,
@@ -1226,8 +1232,8 @@ window.__ModuleLoader__.load({
     function InterviewTab({ items, jobs, sessionId, send, refresh, notify, openDetail, busy, run }) {
       const [form, setForm] = useState(null)
       const [progress, setProgress] = useState(null)
-      const [audio, setAudio] = useState({ file: null, path: '', showPath: false, company: '', role: '', round: '', interviewDate: '', language: 'auto', auto: true })
-      const [notes, setNotes] = useState({ mode: 'text', text: '', file: null, path: '', showPath: false, company: '', role: '', round: '', interviewDate: '', title: '', auto: true })
+      const [audio, setAudio] = useState({ file: null, path: '', showPath: false, company: '', role: '', round: '', interviewDate: '', language: 'auto' })
+      const [notes, setNotes] = useState({ mode: 'text', text: '', file: null, path: '', showPath: false, company: '', role: '', round: '', interviewDate: '', title: '' })
       const setAudioField = (key, value) => setAudio(prev => ({ ...prev, [key]: value }))
       const setNotesField = (key, value) => setNotes(prev => ({ ...prev, [key]: value }))
       const audioReady = audio.file !== null || audio.path.trim() !== ''
@@ -1245,7 +1251,8 @@ window.__ModuleLoader__.load({
             await refresh()
             return
           }
-          if (audio.auto) AUTO_QUEUE.add(item.id)
+          // Organizing runs exactly once automatically when the transcription job finishes.
+          AUTO_QUEUE.add(item.id)
           await call('transcribe.start', { id: item.id })
           await refresh()
           notify({ tone: 'success', text: t('notice.transcribeStarted') })
@@ -1261,9 +1268,13 @@ window.__ModuleLoader__.load({
               ? await uploadFile(notes.file, 'notes', meta, value => setProgress(value))
               : await call('interview.importNotes', { ...meta, path: notes.path })
           await refresh()
-          if (result.duplicate) { notify({ tone: 'warn', text: t('notice.notesDuplicate') }); return }
-          if (notes.auto) { await send(`/interview-organize ${result.item.id}`); return }
-          notify({ tone: result.warning ? 'warn' : 'success', text: result.warning || t('notice.notesImported') })
+          if (result.duplicate) {
+            if (result.item.status !== 'analyzed') { await send(`/interview-organize ${result.item.id}`); return }
+            notify({ tone: 'warn', text: t('notice.notesDuplicate') })
+            return
+          }
+          // Every successful import is organized exactly once right away.
+          await send(`/interview-organize ${result.item.id}`)
         } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setProgress(null) }
       })
       return h('div', { className: 'ivw-section' },
@@ -1286,13 +1297,12 @@ window.__ModuleLoader__.load({
             h(Field, { label: t('label.company'), value: audio.company, onChange: v => setAudioField('company', v) }),
             h(Field, { label: t('label.role'), value: audio.role, onChange: v => setAudioField('role', v) }),
             h(Field, { label: t('label.round'), value: audio.round, onChange: v => setAudioField('round', v) })),
-          h('div', { className: 'ivw-grid-3' },
+          h('div', { className: 'ivw-grid' },
             h(Field, { label: t('label.date'), value: audio.interviewDate, onChange: v => setAudioField('interviewDate', v), placeholder: '2026-12-21' }),
-            h(Select, { label: t('label.language'), value: audio.language, onChange: v => setAudioField('language', v), options: ['auto', 'zh', 'en', 'yue', 'ja', 'ko'].map(v => ({ value: v, label: v })) }),
-            h(Check, { label: t('label.autoOrganize'), checked: audio.auto, onChange: v => setAudioField('auto', v) })),
+            h(Select, { label: t('label.language'), value: audio.language, onChange: v => setAudioField('language', v), options: ['auto', 'zh', 'en', 'yue', 'ja', 'ko'].map(v => ({ value: v, label: v })) })),
           h(UploadProgress, { progress }),
           h('div', { className: 'ivw-actions' },
-            h('span', { className: 'ivw-hint' }, t('interview.audioHint')),
+            h('span', { className: 'ivw-hint' }, t('import.autoAudioHint')),
             h('span', { className: 'ivw-spacer' }),
             h(Button, { tone: 'primary', disabled: busy || !audioReady, onClick: submitAudio }, busy ? t('action.importing') : t('action.startTranscribe')))) : null,
         form === 'notes' ? h('div', { className: 'ivw-card' },
@@ -1314,13 +1324,12 @@ window.__ModuleLoader__.load({
             h(Field, { label: t('label.company'), value: notes.company, onChange: v => setNotesField('company', v) }),
             h(Field, { label: t('label.role'), value: notes.role, onChange: v => setNotesField('role', v) }),
             h(Field, { label: t('label.round'), value: notes.round, onChange: v => setNotesField('round', v) })),
-          h('div', { className: 'ivw-grid-3' },
+          h('div', { className: 'ivw-grid' },
             h(Field, { label: t('label.date'), value: notes.interviewDate, onChange: v => setNotesField('interviewDate', v), placeholder: '2026-12-21' }),
-            h(Field, { label: t('label.title'), value: notes.title, onChange: v => setNotesField('title', v) }),
-            h(Check, { label: t('label.auto'), checked: notes.auto, onChange: v => setNotesField('auto', v) })),
+            h(Field, { label: t('label.title'), value: notes.title, onChange: v => setNotesField('title', v) })),
           h(UploadProgress, { progress }),
           h('div', { className: 'ivw-actions' },
-            h('span', { className: 'ivw-hint' }, t('interview.notesHint')),
+            h('span', { className: 'ivw-hint' }, t('import.autoHint')),
             h('span', { className: 'ivw-spacer' }),
             h(Button, { tone: 'primary', disabled: busy || !notesReady, onClick: submitNotes }, busy ? t('action.importing') : t('action.import'))),
           ) : null,
