@@ -2,7 +2,23 @@
 
 DeepSeek Harness（dsh）插件：在本机维护一个面试演练室，把「导入资料 → 分析 → 备战 → 模拟 → 复盘沉淀」串成一条闭环。
 
-> 名称说明：产品展示名和仓库名已更新为「面试演练室 / Interview Studio」（仓库：<https://github.com/cl920401/interview-studio>）。为兼容已安装的 dsh profile、RPC 通道、技能名和本地历史数据，内部包名仍保留为 `@local/dsh-interview-workbench`，数据目录也保留旧文件夹名 `面试工作台`；这些内部标识不影响界面显示。
+> 包名：`dsh-interview-studio`；内部 RPC 通道和助手技能名仍为 `interview-workbench`，仅作为兼容标识，不影响界面显示。
+
+## 安装
+
+在 DeepSeek Harness 中安装（建议刚发布时指定版本，避免 pnpm 跳过 24 小时内发布的新版本）：
+
+```bash
+dsh plugin add dsh-interview-studio@0.8.0
+```
+
+也可以直接从 GitHub 安装：
+
+```bash
+dsh plugin add github:cl920401/interview-studio
+```
+
+安装并重启 DeepSeek Harness 后，在侧边栏工作区上方的全局面板区点击「面试演练室」进入页面。
 
 ## 功能
 
@@ -72,9 +88,18 @@ DeepSeek Harness（dsh）插件：在本机维护一个面试演练室，把「�
 
 ## 配置
 
-在插件配置行里可改（`cordis.patch.yml`）：
+发布包不写死数据目录，默认使用 `~/Documents/dsh-interview-studio`。如需改到其他位置，在 dsh profile 的 `cordis.patch.yml` 中覆盖 `interview-workbench` 的配置：
 
-- `dataDir`：演练室数据根目录。
+```yaml
+- id: interview-workbench
+  name: dsh-interview-studio
+  config:
+    dataDir: '/path/to/interview-studio-data'
+```
+
+可配置项：
+
+- `dataDir`：演练室数据根目录，默认 `~/Documents/dsh-interview-studio`。
 - `language`：识别语言提示（`auto`、`zh`、`en`、`yue`、`ja`、`ko`）。
 - `chunkSeconds` / `maxChunkSeconds`：录音切分的目标长度和上限。
 - `speechProvider`：指定语音识别提供方 ID；留空优先用本机提供方。

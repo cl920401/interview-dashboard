@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/dsh-interview-workbench',
+  id: 'dsh-interview-studio',
   factory(require) {
     const React = require('react')
     const h = React.createElement
