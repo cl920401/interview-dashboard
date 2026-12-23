@@ -2,7 +2,8 @@
     - id: interview-workbench
       name: '@local/dsh-interview-workbench'
       config:
-        # 面试工作台数据根目录（简历、JD、面试记录、模拟面试、备战、薄弱点和题库都在这里）。
+        # 面试演练室数据根目录（简历、JD、面试记录、模拟面试、备战、薄弱点和题库都在这里）。
+        # 注意：目录名保留旧称，避免升级后找不到已有数据。
         dataDir: '/Users/mileschen/ai/dsh/job/面试/面试工作台'
         # 语音识别语言提示：auto | zh | en | yue | ja | ko
         language: 'auto'

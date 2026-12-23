@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Interview Workbench",
-    "description": "A local interview workspace: import resumes to build your structured resume, import job descriptions to generate prep outlines, plans, and likely questions, turn interview audio or notes into transcripts and analyses, collect weaknesses and a question bank, and run mock interviews covering self-introduction, technical fundamentals, project whiteboard, and design (only the latest three mock records are kept). Tech scope is derived from your resume and the JD. Entry lives in the sidebar panel list above workspaces; a dedicated work session is bound automatically on first use."
+    "title": "Interview Studio",
+    "description": "A local interview studio: import resumes to build your structured resume, import job descriptions to generate prep outlines, plans, and likely questions, turn interview audio or notes into transcripts and analyses, collect weaknesses and a question bank, and run mock interviews covering self-introduction, technical fundamentals, project whiteboard, and design (only the latest three mock records are kept). Tech scope is derived from your resume and the JD. Entry lives in the sidebar panel list above workspaces; a dedicated work session is bound automatically on first use."
   }
 }

@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-interview-workbench",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
-  "description": "DeepSeek Harness 面试工作台插件：简历、JD、面试音频/笔记整理、复盘沉淀、备战大纲与模拟面试",
+  "description": "DeepSeek Harness 面试演练室插件：简历、JD、面试音频/笔记整理、复盘沉淀、备战大纲与模拟面试",
   "scripts": {
     "test": "node --test"
   },
@@ -42,5 +42,13 @@
         "@deepseek-ai/dsh-client-ui-sidebar"
       ]
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cl920401/interview-studio.git"
+  },
+  "homepage": "https://github.com/cl920401/interview-studio#readme",
+  "bugs": {
+    "url": "https://github.com/cl920401/interview-studio/issues"
   }
 }

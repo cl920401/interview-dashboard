@@ -18,9 +18,9 @@ window.__ModuleLoader__.load({
     const AUTO_QUEUE = new Set()
 
     const zh = {
-      'entry.label': '面试工作台',
-      'entry.title': '打开面试工作台面板',
-      'panel.title': '面试工作台',
+      'entry.label': '面试演练室',
+      'entry.title': '打开面试演练室面板',
+      'panel.title': '面试演练室',
       'panel.close': '关闭',
       'panel.refresh': '刷新',
       'tab.overview': '概览',
@@ -135,8 +135,8 @@ window.__ModuleLoader__.load({
       'upload.failed': '上传失败（HTTP {status}）',
       'upload.network': '上传中断，请确认本机服务可用后重试。',
       'upload.aborted': '上传已取消。',
-      'upload.largeAudio': '文件较大，导入后会复制到工作台目录并占用同等磁盘空间。',
-      'upload.copyHint': '上传的文件会保存一份到工作台目录，原文件移动或删除不影响使用。',
+      'upload.largeAudio': '文件较大，导入后会复制到演练室目录并占用同等磁盘空间。',
+      'upload.copyHint': '上传的文件会保存一份到演练室目录，原文件移动或删除不影响使用。',
       'notice.jdDuplicate': '这份岗位 JD 已经导入过了。',
       'notice.notesDuplicate': '这份面试笔记已经导入过了。',
       'notice.noWorkspace': '没有可用的工作区：请先在侧边栏打开或新建一个工作区，再重试。',
@@ -372,9 +372,9 @@ window.__ModuleLoader__.load({
     }
 
     const en = {
-      'entry.label': 'Interview Workbench',
-      'entry.title': 'Open Interview Workbench',
-      'panel.title': 'Interview Workbench',
+      'entry.label': 'Interview Studio',
+      'entry.title': 'Open Interview Studio',
+      'panel.title': 'Interview Studio',
       'panel.close': 'Close',
       'panel.refresh': 'Refresh',
       'tab.overview': 'Overview',
