@@ -924,7 +924,7 @@ window.__ModuleLoader__.load({
         const heading = /^(#{1,6})\s+(.*)$/.exec(line)
         if (heading) {
           const tag = 'h' + Math.min(6, Math.max(2, heading[1].length))
-          const timeMatch = /\[(\d{1,2}:\d{2}(?::\d{2})?)/.exec(heading[2])
+          const timeMatch = /(\d{1,2}:\d{2}(?::\d{2})?)/.exec(heading[2])
           if (onSeek && timeMatch) {
             blocks.push(h('div', { key: 'h' + i, className: 'ivw-md-heading' },
               h('button', { type: 'button', className: 'ivw-seek', onClick: () => onSeek(toSeconds(timeMatch[1])) }, '▶ ' + timeMatch[1]),
