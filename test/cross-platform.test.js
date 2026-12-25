@@ -125,3 +125,39 @@ test('Linux audio decoding explains the ffmpeg dependency and still accepts cano
     pcm,
   )
 })
+
+function extensibleWav(pcm) {
+  const fmt = Buffer.alloc(8 + 40)
+  fmt.write('fmt ', 0, 'ascii')
+  fmt.writeUInt32LE(40, 4)
+  fmt.writeUInt16LE(0xfffe, 8)
+  fmt.writeUInt16LE(1, 10)
+  fmt.writeUInt32LE(16000, 12)
+  fmt.writeUInt32LE(32000, 16)
+  fmt.writeUInt16LE(2, 20)
+  fmt.writeUInt16LE(16, 22)
+  fmt.writeUInt16LE(22, 24)
+  fmt.writeUInt16LE(16, 26)
+  fmt.writeUInt32LE(4, 28)
+  Buffer.from([0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71]).copy(fmt, 32)
+  const data = Buffer.alloc(8 + pcm.length)
+  data.write('data', 0, 'ascii')
+  data.writeUInt32LE(pcm.length, 4)
+  pcm.copy(data, 8)
+  const header = Buffer.alloc(12)
+  header.write('RIFF', 0, 'ascii')
+  header.writeUInt32LE(4 + fmt.length + data.length, 4)
+  header.write('WAVE', 8, 'ascii')
+  return Buffer.concat([header, fmt, data])
+}
+
+test('canonical decoder accepts WAVE_FORMAT_EXTENSIBLE PCM16 output from afconvert', async () => {
+  const dir = await tempDir()
+  const pcm = Buffer.from([0x10, 0x00, 0xf0, 0xff, 0x00, 0x80, 0xff, 0x7f])
+  const file = path.join(dir, 'extensible.wav')
+  await fs.writeFile(file, extensibleWav(pcm))
+  assert.deepEqual(
+    await decodeToPcm16k(file, { platform: 'linux', ffmpegPath: path.join(dir, 'missing-ffmpeg'), workDir: dir }),
+    pcm,
+  )
+})
