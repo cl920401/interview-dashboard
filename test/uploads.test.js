@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { Readable } from 'node:stream'
+import { PassThrough, Readable } from 'node:stream'
+import { serveMedia } from '../lib/media.js'
 import { createOperations } from '../lib/operations.js'
 
 async function makeOps(config = {}) {
@@ -207,4 +208,37 @@ test('disposing the plugin removes unfinished upload temp files', async () => {
   assert.deepEqual(await fs.readdir(path.join(dir, '.uploads')), [begun.uploadId])
   ops.dispose()
   assert.deepEqual(await fs.readdir(path.join(dir, '.uploads')), [])
+})
+
+test('recordings stay playable after moving the data directory', async () => {
+  const { dir, ops } = await makeOps()
+  const content = Buffer.from('fake m4a bytes after directory move')
+  const begun = await ops.uploadBegin({ kind: 'audio', filename: '一面录音.m4a', size: content.length })
+  assert.equal((await put(ops, begun.url, content)).status, 200)
+  const finished = await ops.uploadFinish({ uploadId: begun.uploadId })
+  const item = await ops.store.require(finished.item.id)
+
+  // Simulate an item saved before the data directory was renamed.
+  const oldPath = path.join(dir, 'old-folder', 'interviews', item.id, 'source', '一面录音.m4a')
+  item.source.path = oldPath
+  await ops.store.save(item)
+  const stale = await ops.store.require(item.id)
+  const localPath = path.join(dir, 'interviews', item.id, 'source', '一面录音.m4a')
+  assert.equal(await ops.resolveSourcePath(stale), localPath)
+
+  const req = Object.assign(Readable.from([]), {
+    method: 'GET', url: `/interview-workbench/media/${item.id}`, headers: {},
+  })
+  const res = new PassThrough()
+  let status = null
+  let headers = null
+  res.writeHead = (code, values) => { status = code; headers = values }
+  const chunks = []
+  res.on('data', chunk => chunks.push(chunk))
+  const ended = new Promise(resolve => res.on('end', resolve))
+  await serveMedia(req, res, { principal: { kind: 'owner' } }, ops)
+  await ended
+  assert.equal(status, 200)
+  assert.equal(headers['content-type'], 'audio/mp4')
+  assert.deepEqual(Buffer.concat(chunks), content)
 })
