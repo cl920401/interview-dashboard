@@ -7,16 +7,16 @@ DeepSeek Harness（dsh）插件：在本机维护一个面试演练室，把「�
 ## 兼容性
 
 - **DeepSeek Harness（dsh）**：`>=0.3.0-rc.4 <0.4.0-0`（写在 `package.json` 的 `engines.dsh` 中，等价于 `^0.3.0-rc.4`）。当前已在桌面端 **0.3.0-rc.5** 上验证；不声明兼容 `0.2.x` 或未来 `0.4.x`，不匹配的宿主版本会被判定为不兼容。
-- **运行环境**：macOS 本机 dsh（桌面端或 Web 端）；插件通过本机服务读写数据，不依赖外网。岗位 JD 截图 OCR 额外依赖 macOS Vision 框架和 Xcode Command Line Tools 里的 `clang`；音频转写依赖宿主已启用的语音识别提供方（`speechToText`）。
+- **运行环境**：macOS 与 Linux（Ubuntu/Debian）上的本机 dsh（桌面端或 Web 端）；插件通过本机服务读写数据，不依赖外网。macOS 使用系统自带的 Vision / PDFKit / afconvert；Linux 使用下文列出的本机命令行工具。音频转写依赖宿主已启用的语音识别提供方（`speechToText`）。
 - **依赖**：无第三方运行时 npm 依赖、无需构建步骤；预置题库随包离线提供。
-- **数据兼容**：数据目录由 `dataDir` 配置，默认 `~/Documents/dsh-interview-studio`；从 `0.8.x` 系列升级无需迁移数据，目录移动后会自动回退到条目内的 `source/` 文件。
+- **数据兼容**：数据目录由 `dataDir` 配置，默认 `~/Documents/dsh-interview-studio`；从 `0.8.x` 系列升级无需迁移数据，目录移动后会自动回退到条目内的 `source/` 文件。工作区内复制的 M4A/MP4/MOV 会在上传或首次播放时无损前置 `moov` 索引（faststart），以保证流式播放时可以快速定位。
 
 ## 安装
 
 在 DeepSeek Harness 中安装（建议刚发布时指定版本，避免 pnpm 跳过 24 小时内发布的新版本）：
 
 ```bash
-dsh plugin add dsh-interview-studio@0.8.3
+dsh plugin add dsh-interview-studio@0.9.0
 ```
 
 也可以直接从 GitHub 安装：
@@ -27,12 +27,34 @@ dsh plugin add github:cl920401/interview-studio
 
 安装并重启 DeepSeek Harness 后，在侧边栏工作区上方的全局面板区点击「面试演练室」进入页面。
 
+### Linux / Ubuntu 系统依赖
+
+Ubuntu 上不依赖 macOS 专用工具；为了完整支持转写、PDF 和截图导入，建议安装：
+
+```bash
+sudo apt-get update
+sudo apt-get install -y \
+  ffmpeg poppler-utils \
+  tesseract-ocr tesseract-ocr-chi-sim tesseract-ocr-eng \
+  antiword catdoc
+```
+
+各工具的作用与缺失影响：
+
+- `ffmpeg`：解码 m4a / mp3 / mp4 等音频视频用于转写；不装时录音仍可播放，16 kHz 单声道 WAV 仍可直接转写，其他格式转写时会提示安装命令。
+- `poppler-utils`（提供 `pdftotext`）：提取 PDF 文本；也可改用 Python 的 `pypdf`（`python3 -m pip install pypdf`）。
+- `tesseract-ocr`、`tesseract-ocr-chi-sim`、`tesseract-ocr-eng`：岗位 JD 截图 OCR。缺少中文语言包时中文截图识别效果会受限。
+- `antiword` / `catdoc`：仅在导入旧版 `.doc` 时需要；DOCX、RTF、Markdown、TXT 无需额外工具。
+- 音频转写仍需要宿主已安装并启用的语音识别提供方（`speechToText`）；插件配置里的 `speechProvider` 可指定提供方。
+
+macOS 不需要上述 Linux 依赖：PDF 使用 PDFKit、截图 OCR 使用 Vision、音频解码使用 afconvert（不可用时回退 ffmpeg）。
+
 ## 功能
 
 | 需求 | 做法 |
 |---|---|
 | 导入简历 → 我的简历 | 「简历」页点「选择文件」选 PDF / DOCX / DOC / RTF / MD / TXT（不用输入完整路径），自动提取原文，助手整理成结构化「我的简历」（含 `profile` 摘要：年限、技术栈、亮点、项目）。可导入多份并指定「当前简历」。 |
-| 导入岗位 JD → JD 分析 | 「岗位 JD」页粘贴文本、选择 PDF/DOCX/MD/TXT 文档，或选择 **JPG / PNG / WebP / HEIC 等 JD 截图**；截图通过本机 macOS Vision OCR 离线识别文字（首次会编译并缓存一个本地小工具，约 1 秒），随后自动分析岗位要求并提取岗位画像、硬性要求、加分项、技术关键词、预测考察重点。 |
+| 导入岗位 JD → JD 分析 | 「岗位 JD」页粘贴文本、选择 PDF/DOCX/MD/TXT 文档，或选择 **JPG / PNG / WebP / HEIC 等 JD 截图**；截图通过本机 OCR 离线识别文字（macOS 用 Vision，Linux/Ubuntu 用 Tesseract），随后自动分析岗位要求并提取岗位画像、硬性要求、加分项、技术关键词、预测考察重点。 |
 | 面试准备大纲与备战 | 按 JD + 当前简历 + 历史面试分析 + 薄弱点 + 题库生成「准备大纲」「押题与提纲」「自我介绍与项目讲述」，并用结构化条目生成按天备战计划；面板可直接勾选打卡（保留完成状态）。 |
 | 导入面试音频 → 转写稿 + 面试分析 | 选择音频/视频文件后上传并保存到演练室 `source/`（也支持高级「本机路径」模式只引用原路径），本机语音识别（不上传外网）输出带时间戳的「原始识别」，助手整理成分角色「转写稿」，再写「面试分析」；详情页可播放录音并点时间跳转。识别完成后自动执行一次整理。 |
 | 导入面试笔记 → 面试分析 | 粘贴文本或选择文件，助手整理成「面试分析」（带待核标注；问答形式可补转写稿）。 |
@@ -110,15 +132,15 @@ dsh plugin add github:cl920401/interview-studio
 - `language`：识别语言提示（`auto`、`zh`、`en`、`yue`、`ja`、`ko`）。
 - `chunkSeconds` / `maxChunkSeconds`：录音切分的目标长度和上限。
 - `speechProvider`：指定语音识别提供方 ID；留空优先用本机提供方。
-- `pythonPath`：PDF 提取备用方案（pypdf）使用的 Python 路径。
+- `pythonPath`：PDF 提取的 pypdf 备用方案使用的 Python 路径；Linux 装有 `pdftotext` 时不依赖它。
 - `maxUploadMb`：单个音频/视频上传大小上限（MB），默认 500；文档类上传上限固定 30MB。
 
 ## 限制
 
 - 转写依赖已安装并启用的语音识别插件（`speechToText`）；没有它时只有音频转写不可用，简历、JD、笔记、备战、模拟照常。
-- PDF 优先用 macOS 的 PDFKit 提取，失败或乱码的条目会标为「待补文本」；DOC/DOCX/RTF 依赖系统 `textutil` 或内置解压。
+- PDF 在 macOS 优先用 PDFKit，在 Linux 优先用 `pdftotext`（poppler-utils），并以 `pypdf` 兜底；失败或乱码的条目会标为「待补文本」。DOCX 用内置解压、RTF 用内置解析，跨平台可用；旧版 DOC 在 macOS 用 `textutil`、在 Linux 用 `antiword` / `catdoc`。
 - 说话人按问答语义推断，没有声纹分离；转写稿和分析里的推断需要本人核对。
-- 岗位 JD 截图 OCR 依赖 macOS 的 Vision 框架和 Xcode Command Line Tools 里的 clang（仅首次在本机编译缓存，不联网、不上传图片）；识别不出文字时会标为「待补文本」，可换更清晰的截图或直接粘贴文字。OCR 结果可能有错字或断行，JD 分析时会标注需要核对的地方。
+- 岗位 JD 截图 OCR 不联网、不上传图片：macOS 使用 Vision（依赖 Xcode Command Line Tools 里的 `clang`，首次编译缓存本地小工具）；Linux 使用 Tesseract（需安装 `chi_sim` / `eng` 语言包）。缺少依赖或识别不出文字时会标为「待补文本」并提示安装命令，可换更清晰的截图或直接粘贴文字。OCR 结果可能有错字或断行，JD 分析时会标注需要核对的地方。
 - 文件选择器选中的文件会复制到演练室目录；超过大小上限的文件请改用高级「本机路径」模式或压缩后导入。
 - 模拟面试、复盘、大纲和计划由模型完成，插件负责资料、转写、存储、进度和归档；模拟记录仅保留最近 3 条已完成记录。
 

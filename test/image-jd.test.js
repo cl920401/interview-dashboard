@@ -8,13 +8,14 @@ import { createOperations } from '../lib/operations.js'
 import { extractImageText } from '../lib/ocr.js'
 
 const FIXTURE = path.join(process.cwd(), 'test', 'fixtures', 'jd-sample.png')
+const OCR_SKIP = process.platform === 'darwin' ? false : 'real OCR fixture test uses macOS Vision; Linux Tesseract path is covered by test/cross-platform.test.js'
 
 async function makeOps() {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'interview-workbench-image-jd-'))
   return { dir, ops: createOperations({ config: { dataDir: dir }, getSpeech: () => null }) }
 }
 
-test('local OCR reads text from a JD screenshot', async () => {
+test('local OCR reads text from a JD screenshot', { skip: OCR_SKIP }, async () => {
   const result = await extractImageText(FIXTURE)
   assert.equal(result.status, 'ok')
   assert.equal(result.method, 'vision-ocr')
@@ -28,7 +29,7 @@ test('local OCR reads text from a JD screenshot', async () => {
   assert.match(missing.note, /OCR 失败/)
 })
 
-test('importing a JD image runs OCR, writes 原文.md and keeps the original image', async () => {
+test('importing a JD image runs OCR, writes 原文.md and keeps the original image', { skip: OCR_SKIP }, async () => {
   const { ops } = await makeOps()
   const imported = await ops.importJd({ path: FIXTURE, company: '示例公司', role: '高级后端工程师' })
   assert.equal(imported.item.kind, 'jd')
@@ -55,7 +56,7 @@ test('importing a JD image runs OCR, writes 原文.md and keeps the original ima
   assert.equal(saved.item.status, 'analyzed')
 })
 
-test('JD upload accepts images while non-JD image uploads stay rejected', async () => {
+test('JD upload accepts images while non-JD image uploads stay rejected', { skip: OCR_SKIP }, async () => {
   const { ops } = await makeOps()
   const image = await fs.readFile(FIXTURE)
   await assert.rejects(() => ops.uploadBegin({ kind: 'resume', filename: 'resume.png', size: image.length }), /不支持的文件类型/)
