@@ -4,12 +4,19 @@ DeepSeek Harness（dsh）插件：在本机维护一个面试演练室，把「�
 
 > 包名：`dsh-interview-studio`；内部 RPC 通道和助手技能名仍为 `interview-workbench`，仅作为兼容标识，不影响界面显示。
 
+## 兼容性
+
+- **DeepSeek Harness（dsh）**：`>=0.3.0-rc.4 <0.4.0-0`（写在 `package.json` 的 `engines.dsh` 中，等价于 `^0.3.0-rc.4`）。当前已在桌面端 **0.3.0-rc.5** 上验证；不声明兼容 `0.2.x` 或未来 `0.4.x`，不匹配的宿主版本会被判定为不兼容。
+- **运行环境**：macOS 本机 dsh（桌面端或 Web 端）；插件通过本机服务读写数据，不依赖外网。岗位 JD 截图 OCR 额外依赖 macOS Vision 框架和 Xcode Command Line Tools 里的 `clang`；音频转写依赖宿主已启用的语音识别提供方（`speechToText`）。
+- **依赖**：无第三方运行时 npm 依赖、无需构建步骤；预置题库随包离线提供。
+- **数据兼容**：数据目录由 `dataDir` 配置，默认 `~/Documents/dsh-interview-studio`；从 `0.8.x` 系列升级无需迁移数据，目录移动后会自动回退到条目内的 `source/` 文件。
+
 ## 安装
 
 在 DeepSeek Harness 中安装（建议刚发布时指定版本，避免 pnpm 跳过 24 小时内发布的新版本）：
 
 ```bash
-dsh plugin add dsh-interview-studio@0.8.2
+dsh plugin add dsh-interview-studio@0.8.3
 ```
 
 也可以直接从 GitHub 安装：
