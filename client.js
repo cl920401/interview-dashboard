@@ -618,6 +618,8 @@ window.__ModuleLoader__.load({
 .ivw-table th,.ivw-table td{padding:5px 8px;border:1px solid var(--dsw-alias-border-l1);text-align:left;vertical-align:top}
 .ivw-table th{background:var(--dsw-alias-bg-layer-2)}
 .ivw-md-heading{margin:12px 0 4px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ivw-md-heading.is-seekable{cursor:pointer}
+.ivw-md-heading.is-seekable:hover>h2,.ivw-md-heading.is-seekable:hover>h3,.ivw-md-heading.is-seekable:hover>h4{color:var(--dsw-alias-brand-primary)}
 .ivw-seek{padding:2px 7px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-brand-primary);font:inherit;font-size:11px;cursor:pointer}
 .ivw-job{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--dsw-alias-border-l1)}
 .ivw-job:first-child{border-top:0}
@@ -926,9 +928,19 @@ window.__ModuleLoader__.load({
           const tag = 'h' + Math.min(6, Math.max(2, heading[1].length))
           const timeMatch = /(\d{1,2}:\d{2}(?::\d{2})?)/.exec(heading[2])
           if (onSeek && timeMatch) {
-            blocks.push(h('div', { key: 'h' + i, className: 'ivw-md-heading' },
-              h('button', { type: 'button', className: 'ivw-seek', onClick: () => onSeek(toSeconds(timeMatch[1])) }, '▶ ' + timeMatch[1]),
-              h(tag, { style: { margin: 0 } }, heading[2])))
+            const seconds = toSeconds(timeMatch[1])
+            blocks.push(h('div', {
+              key: 'h' + i, className: 'ivw-md-heading is-seekable',
+              onClick: event => {
+                if (event.target && typeof event.target.closest === 'function' && event.target.closest('button')) return
+                onSeek(seconds)
+              },
+            },
+            h('button', {
+              type: 'button', className: 'ivw-seek',
+              onClick: event => { event.stopPropagation(); onSeek(seconds) },
+            }, '▶ ' + timeMatch[1]),
+            h(tag, { style: { margin: 0 } }, heading[2])))
           } else {
             blocks.push(h(tag, { key: 'h' + i, className: 'ivw-md-heading' }, heading[2]))
           }
@@ -1497,6 +1509,7 @@ window.__ModuleLoader__.load({
       const pendingSeekRef = useRef(null)
       const seekTimerRef = useRef(null)
       const seekTokenRef = useRef(0)
+      const seekFallbackRef = useRef(false)
       const [audioError, setAudioError] = useState(false)
       const [seekNotice, setSeekNotice] = useState(null)
       const order = item.inputType === 'audio' ? ['transcript', 'analysis', 'raw'] : ['analysis', 'notes', 'transcript']
@@ -1511,11 +1524,12 @@ window.__ModuleLoader__.load({
           seekTimerRef.current = null
         }
       }
-      const finishSeek = () => {
+      const finishSeek = (clearNotice = true) => {
         clearSeekTimer()
         pendingSeekRef.current = null
         seekTokenRef.current += 1
-        setSeekNotice(null)
+        seekFallbackRef.current = false
+        if (clearNotice) setSeekNotice(null)
       }
       const playAudio = element => {
         try {
@@ -1523,19 +1537,49 @@ window.__ModuleLoader__.load({
           if (result && typeof result.catch === 'function') result.catch(() => {})
         } catch { /* ignore */ }
       }
-      const watchSeek = seconds => {
+      const clampTarget = (element, target) => {
+        const duration = Number.isFinite(element.duration) && element.duration > 0 ? element.duration : null
+        return duration === null ? target : Math.min(target, Math.max(0, duration - 0.05))
+      }
+      const reloadAt = target => {
+        const element = audioRef.current
+        if (!element) return false
+        try {
+          element.src = '/interview-workbench/media/' + item.id + '#t=' + target
+          element.load()
+          pendingSeekRef.current = target
+          setSeekNotice({ kind: 'seeking', seconds: target })
+          playAudio(element)
+          return true
+        } catch {
+          return false
+        }
+      }
+      const watchSeek = (seconds, token) => {
         clearSeekTimer()
-        const token = ++seekTokenRef.current
         seekTimerRef.current = setTimeout(() => {
           seekTimerRef.current = null
           if (seekTokenRef.current !== token) return
           const element = audioRef.current
-          if (element && element.readyState >= 1 && !element.seeking) {
-            setSeekNotice(null)
+          if (!element) return
+          const target = clampTarget(element, seconds)
+          const duration = Number.isFinite(element.duration) && element.duration > 0 ? element.duration : null
+          const reached = Math.abs(element.currentTime - target) <= 2
+            || (duration !== null && target >= duration - 1 && element.currentTime >= duration - 2)
+          if (reached) {
+            if (!element.seeking) setSeekNotice(null)
             return
           }
-          setSeekNotice({ kind: 'error', seconds })
-        }, 6000)
+          if (!seekFallbackRef.current) {
+            seekFallbackRef.current = true
+            if (reloadAt(target)) {
+              watchSeek(target, seekTokenRef.current)
+              return
+            }
+          }
+          finishSeek(false)
+          setSeekNotice({ kind: 'error', seconds: target })
+        }, 1500)
       }
       const seekTo = seconds => {
         const element = audioRef.current
@@ -1548,25 +1592,22 @@ window.__ModuleLoader__.load({
           try { if (element.networkState === 0) element.load() } catch { /* ignore */ }
           return
         }
+        const clamped = clampTarget(element, target)
         pendingSeekRef.current = null
-        const duration = Number.isFinite(element.duration) && element.duration > 0 ? element.duration : null
-        const clamped = duration === null ? target : Math.min(target, Math.max(0, duration - 0.05))
-        if (Math.abs(element.currentTime - clamped) < 0.05) {
-          clearSeekTimer()
-          seekTokenRef.current += 1
-          setSeekNotice(null)
-          playAudio(element)
-          return
-        }
+        seekFallbackRef.current = false
+        const token = ++seekTokenRef.current
         setSeekNotice({ kind: 'seeking', seconds: clamped })
-        watchSeek(clamped)
         try {
           element.currentTime = clamped
           playAudio(element)
         } catch {
-          finishSeek()
-          setSeekNotice({ kind: 'error', seconds: clamped })
+          if (!reloadAt(clamped)) {
+            finishSeek(false)
+            setSeekNotice({ kind: 'error', seconds: clamped })
+            return
+          }
         }
+        watchSeek(clamped, token)
       }
       const handleLoadedMetadata = () => {
         setAudioError(false)

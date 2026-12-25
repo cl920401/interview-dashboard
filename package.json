@@ -1,6 +1,6 @@
 {
   "name": "dsh-interview-studio",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "private": false,
   "type": "module",
   "description": "面试演练室（Interview Studio）：DeepSeek Harness 插件，整理简历、岗位 JD、面试音频/笔记，生成备战计划，按需练习题库并进行四环节模拟面试。",
