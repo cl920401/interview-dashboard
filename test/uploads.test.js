@@ -242,3 +242,49 @@ test('recordings stay playable after moving the data directory', async () => {
   assert.equal(headers['content-type'], 'audio/mp4')
   assert.deepEqual(Buffer.concat(chunks), content)
 })
+
+async function mediaRequest(ops, id, { method = 'GET', headers = {} } = {}) {
+  const req = Object.assign(Readable.from([]), {
+    method, url: `/interview-workbench/media/${id}`, headers,
+  })
+  const res = new PassThrough()
+  let status = null
+  let responseHeaders = null
+  res.writeHead = (code, values) => { status = code; responseHeaders = values }
+  const chunks = []
+  res.on('data', chunk => chunks.push(chunk))
+  const ended = new Promise(resolve => res.on('end', resolve))
+  await serveMedia(req, res, { principal: { kind: 'owner' } }, ops)
+  await ended
+  return { status, headers: responseHeaders, body: Buffer.concat(chunks) }
+}
+
+test('media route supports arbitrary, suffix and HEAD byte ranges for instant seeking', async () => {
+  const { ops } = await makeOps()
+  const content = Buffer.from('0123456789abcdefghij')
+  const begun = await ops.uploadBegin({ kind: 'audio', filename: 'range.m4a', size: content.length })
+  assert.equal((await put(ops, begun.url, content)).status, 200)
+  const finished = await ops.uploadFinish({ uploadId: begun.uploadId })
+  const id = finished.item.id
+
+  const middle = await mediaRequest(ops, id, { headers: { range: 'bytes=5-9' } })
+  assert.equal(middle.status, 206)
+  assert.equal(middle.headers['accept-ranges'], 'bytes')
+  assert.equal(middle.headers['content-range'], `bytes 5-9/${content.length}`)
+  assert.equal(middle.headers['content-length'], 5)
+  assert.equal(middle.body.toString(), '56789')
+
+  const suffix = await mediaRequest(ops, id, { headers: { range: 'bytes=-4' } })
+  assert.equal(suffix.status, 206)
+  assert.equal(suffix.headers['content-range'], `bytes 16-19/${content.length}`)
+  assert.equal(suffix.body.toString(), 'ghij')
+
+  const head = await mediaRequest(ops, id, { method: 'HEAD', headers: { range: 'bytes=0-3' } })
+  assert.equal(head.status, 206)
+  assert.equal(head.headers['content-length'], 4)
+  assert.equal(head.body.length, 0)
+
+  const bad = await mediaRequest(ops, id, { headers: { range: 'bytes=20-' } })
+  assert.equal(bad.status, 416)
+  assert.equal(bad.headers['content-range'], `bytes */${content.length}`)
+})
