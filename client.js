@@ -364,6 +364,7 @@ window.__ModuleLoader__.load({
       'audio.title': '原始录音',
       'audio.error': '无法播放该文件，原文件可能已被移动。',
       'audio.hint': '点击转写稿里的时间可跳转到录音对应位置。',
+      'audio.loading': '正在载入录音…',
       'audio.seeking': '正在定位到 {time}…',
       'audio.seekFailed': '定位失败，请尝试拖动音频进度条或重新选择时间。',
       'detail.meta': '创建于 {date}',
@@ -436,6 +437,7 @@ window.__ModuleLoader__.load({
       'audio.title': 'Original recording',
       'audio.error': 'Cannot play this file; the source file may have been moved.',
       'audio.hint': 'Click a timestamp in the transcript to jump to that part of the recording.',
+      'audio.loading': 'Loading recording…',
       'audio.seeking': 'Seeking to {time}…',
       'audio.seekFailed': 'Seeking failed. Try dragging the audio progress bar or choosing another time.',
       'notes.file': 'Interview notes file',
@@ -1506,10 +1508,10 @@ window.__ModuleLoader__.load({
 
     function InterviewDetail({ item, detailDoc, sessionId, send, refresh, notify, busy, run, openDetail }) {
       const audioRef = useRef(null)
+      const audioUrlRef = useRef(null)
       const pendingSeekRef = useRef(null)
-      const seekTimerRef = useRef(null)
-      const seekTokenRef = useRef(0)
-      const seekFallbackRef = useRef(false)
+      const [audioUrl, setAudioUrl] = useState(null)
+      const [audioLoading, setAudioLoading] = useState(item.inputType === 'audio')
       const [audioError, setAudioError] = useState(false)
       const [seekNotice, setSeekNotice] = useState(null)
       const order = item.inputType === 'audio' ? ['transcript', 'analysis', 'raw'] : ['analysis', 'notes', 'transcript']
@@ -1518,19 +1520,43 @@ window.__ModuleLoader__.load({
         if (detailDoc && item.docs?.[detailDoc]) return detailDoc
         return item.inputType === 'audio' ? (item.docs?.transcript ? 'transcript' : item.docs?.analysis ? 'analysis' : 'raw') : (item.docs?.analysis ? 'analysis' : item.docs?.notes ? 'notes' : 'transcript')
       })
-      const clearSeekTimer = () => {
-        if (seekTimerRef.current !== null) {
-          clearTimeout(seekTimerRef.current)
-          seekTimerRef.current = null
+      useEffect(() => {
+        if (item.inputType !== 'audio') return undefined
+        let cancelled = false
+        const controller = new AbortController()
+        setAudioLoading(true)
+        setAudioError(false)
+        setAudioUrl(null)
+        fetch('/interview-workbench/media/' + encodeURIComponent(item.id), { signal: controller.signal, cache: 'no-store' })
+          .then(response => {
+            if (!response.ok) throw new Error('HTTP ' + response.status)
+            return response.blob()
+          })
+          .then(blob => {
+            if (cancelled) return
+            // The Desktop shell proxies the local Host and drops Content-Length from streamed
+            // responses, which leaves the media element unseekable. A blob URL has a known size,
+            // so duration, progress dragging and timestamp jumps all work natively.
+            const url = URL.createObjectURL(blob)
+            if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current)
+            audioUrlRef.current = url
+            setAudioUrl(url)
+            setAudioLoading(false)
+          })
+          .catch(() => {
+            if (cancelled) return
+            setAudioLoading(false)
+            setAudioError(true)
+          })
+        return () => {
+          cancelled = true
+          controller.abort()
+          if (audioUrlRef.current) {
+            URL.revokeObjectURL(audioUrlRef.current)
+            audioUrlRef.current = null
+          }
         }
-      }
-      const finishSeek = (clearNotice = true) => {
-        clearSeekTimer()
-        pendingSeekRef.current = null
-        seekTokenRef.current += 1
-        seekFallbackRef.current = false
-        if (clearNotice) setSeekNotice(null)
-      }
+      }, [item.id, item.inputType])
       const playAudio = element => {
         try {
           const result = element.play()
@@ -1541,73 +1567,23 @@ window.__ModuleLoader__.load({
         const duration = Number.isFinite(element.duration) && element.duration > 0 ? element.duration : null
         return duration === null ? target : Math.min(target, Math.max(0, duration - 0.05))
       }
-      const reloadAt = target => {
-        const element = audioRef.current
-        if (!element) return false
-        try {
-          element.src = '/interview-workbench/media/' + item.id + '#t=' + target
-          element.load()
-          pendingSeekRef.current = target
-          setSeekNotice({ kind: 'seeking', seconds: target })
-          playAudio(element)
-          return true
-        } catch {
-          return false
-        }
-      }
-      const watchSeek = (seconds, token) => {
-        clearSeekTimer()
-        seekTimerRef.current = setTimeout(() => {
-          seekTimerRef.current = null
-          if (seekTokenRef.current !== token) return
-          const element = audioRef.current
-          if (!element) return
-          const target = clampTarget(element, seconds)
-          const duration = Number.isFinite(element.duration) && element.duration > 0 ? element.duration : null
-          const reached = Math.abs(element.currentTime - target) <= 2
-            || (duration !== null && target >= duration - 1 && element.currentTime >= duration - 2)
-          if (reached) {
-            if (!element.seeking) setSeekNotice(null)
-            return
-          }
-          if (!seekFallbackRef.current) {
-            seekFallbackRef.current = true
-            if (reloadAt(target)) {
-              watchSeek(target, seekTokenRef.current)
-              return
-            }
-          }
-          finishSeek(false)
-          setSeekNotice({ kind: 'error', seconds: target })
-        }, 1500)
-      }
       const seekTo = seconds => {
-        const element = audioRef.current
-        if (!element) return
         const target = Math.max(0, Number(seconds) || 0)
-        setAudioError(false)
-        if (element.readyState < 1) {
+        const element = audioRef.current
+        if (!audioUrl || !element || element.readyState < 1) {
           pendingSeekRef.current = target
           setSeekNotice({ kind: 'seeking', seconds: target })
-          try { if (element.networkState === 0) element.load() } catch { /* ignore */ }
           return
         }
         const clamped = clampTarget(element, target)
         pendingSeekRef.current = null
-        seekFallbackRef.current = false
-        const token = ++seekTokenRef.current
-        setSeekNotice({ kind: 'seeking', seconds: clamped })
+        setSeekNotice(null)
         try {
           element.currentTime = clamped
           playAudio(element)
         } catch {
-          if (!reloadAt(clamped)) {
-            finishSeek(false)
-            setSeekNotice({ kind: 'error', seconds: clamped })
-            return
-          }
+          setSeekNotice({ kind: 'error', seconds: clamped })
         }
-        watchSeek(clamped, token)
       }
       const handleLoadedMetadata = () => {
         setAudioError(false)
@@ -1616,12 +1592,11 @@ window.__ModuleLoader__.load({
         pendingSeekRef.current = null
         seekTo(pending)
       }
-      const handleSeeked = () => { finishSeek() }
+      const handleSeeked = () => { setSeekNotice(null) }
       const handleAudioError = () => {
-        finishSeek()
         setAudioError(true)
+        setSeekNotice(null)
       }
-      useEffect(() => () => { clearSeekTimer() }, [])
       const seek = item.inputType === 'audio' ? seekTo : undefined
       const canOrganize = item.inputType === 'audio' ? Boolean(item.docs?.raw) : Boolean(item.docs?.notes)
       const retranscribe = () => run(async () => {
@@ -1645,13 +1620,15 @@ window.__ModuleLoader__.load({
             item.source?.filename ? h('span', null, t('detail.source', { name: item.source.filename })) : null)),
         item.inputType === 'audio' ? h('div', { className: 'ivw-card' },
           h('div', { className: 'ivw-card-title' }, t('audio.title')),
-          h('audio', {
-            ref: audioRef, className: 'ivw-audio', controls: true, preload: 'metadata', src: '/interview-workbench/media/' + item.id,
-            onLoadedMetadata: handleLoadedMetadata,
-            onSeeked: handleSeeked,
-            onError: handleAudioError,
-          }),
-          audioError ? h('div', { className: 'ivw-hint' }, t('audio.error'))
+          audioLoading ? h('div', { className: 'ivw-hint', role: 'status' }, t('audio.loading'))
+            : audioError || !audioUrl ? h('div', { className: 'ivw-hint' }, t('audio.error'))
+            : h('audio', {
+                ref: audioRef, className: 'ivw-audio', controls: true, preload: 'auto', src: audioUrl,
+                onLoadedMetadata: handleLoadedMetadata,
+                onSeeked: handleSeeked,
+                onError: handleAudioError,
+              }),
+          audioLoading || audioError ? null
             : seekNotice?.kind === 'error' ? h('div', { className: 'ivw-hint' }, t('audio.seekFailed'))
             : seekNotice?.kind === 'seeking' ? h('div', { className: 'ivw-hint', role: 'status' }, t('audio.seeking', { time: formatClock(seekNotice.seconds) }))
             : h('div', { className: 'ivw-hint' }, t('audio.hint'))) : null,

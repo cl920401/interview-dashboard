@@ -16,7 +16,7 @@ DeepSeek Harness（dsh）插件：在本机维护一个面试演练室，把「�
 在 DeepSeek Harness 中安装（建议刚发布时指定版本，避免 pnpm 跳过 24 小时内发布的新版本）：
 
 ```bash
-dsh plugin add dsh-interview-studio@0.9.3
+dsh plugin add dsh-interview-studio@0.9.4
 ```
 
 也可以直接从 GitHub 安装：
